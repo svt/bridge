@@ -204,17 +204,10 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
     }
   }
 
-  function handleAskAgentKeyDown (event) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      select(event.currentTarget, event.key === 'ArrowDown' ? 1 : -1)
-    }
-  }
-
   function handleInputKeyDown (e) {
     switch (e.key) {
       case 'Enter':
-        if (agentAvailable && query.trim()) {
+        if (agentAvailable) {
           e.preventDefault()
           askAgent()
         }
@@ -294,7 +287,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
                     className='Palette-askAgent Palette-row is-selectable'
                     role='button'
                     onClick={askAgent}
-                    onKeyDown={handleAskAgentKeyDown}
+                    onKeyDown={e => handleInputKeyDown(e)}
                     tabIndex={0}
                   >
                     <Icon name='agent' /> Ask Agent
