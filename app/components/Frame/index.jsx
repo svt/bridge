@@ -68,7 +68,7 @@ function applyThemeClass (fromEl, iframe) {
   iframe.contentDocument.documentElement.className += ` ${className}`
 }
 
-export function Frame ({ className, src, api, doUpdateTheme = 1, autoresize = true }) {
+export function Frame ({ className, src, api, title, doUpdateTheme = 1, autoresize = true }) {
   const [caller] = React.useState(uuidv4())
 
   const snapshotRef = React.useRef()
@@ -87,6 +87,7 @@ export function Frame ({ className, src, api, doUpdateTheme = 1, autoresize = tr
 
       wrapperRef.current.innerHTML = getFrameHtml(src)
       frameRef.current = wrapperRef.current.firstChild
+      if (title) frameRef.current.title = title
 
       /*
       Shim window.require for the loaded

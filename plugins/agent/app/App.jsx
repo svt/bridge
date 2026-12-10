@@ -2,19 +2,21 @@ import React from 'react'
 import './style.css'
 
 import { Chat } from './views/Chat'
+import { PaletteChat } from './views/PaletteChat'
 import { Settings } from './views/Settings'
 
 export default function () {
-  const [view, setView] = React.useState()
+  const [params, setParams] = React.useState()
 
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    setView(params.get('path'))
+    setParams(new URLSearchParams(window.location.search))
   }, [])
 
-  switch (view) {
+  switch (params?.get('path')) {
     case 'chat':
       return <Chat />
+    case 'palette-chat':
+      return <PaletteChat sessionId={params.get('sessionId')} frameId={params.get('frameId')} />
     case 'settings':
       return <Settings />
     default:

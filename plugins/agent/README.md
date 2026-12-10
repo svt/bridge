@@ -1,2 +1,8 @@
 # Agent plugin
-An MCP client, server and host for using agents within Bridge
+An MCP client, server and host for using agents within Bridge.
+
+Configure a provider and model in Agent settings to use the Agent widget or ask the agent from the palette. The palette resumes its most recent conversation until the page is reloaded; its sessions are also available in the widget's session list.
+
+Sessions, messages and model context are kept in memory per workspace and are lost when the plugin or workspace stops. Existing sessions keep their original model settings when settings change; new sessions use the updated settings. Pending tool approvals remain available when switching or closing views, and deleting a session denies its pending approval.
+
+The palette uses unexposed agent session commands and session-scoped events. It does not expose those commands in the regular command list.

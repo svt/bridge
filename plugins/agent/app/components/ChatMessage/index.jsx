@@ -107,7 +107,7 @@ export function ChatMessage ({ type, text: _text, animate = true, onSend = () =>
         type === 'user' &&
         (
           <div className='ChatMessage-actions'>
-            <button className='ChatMessage-actionButton' onClick={() => handleResend()}>
+            <button className='ChatMessage-actionButton Button--utility' onClick={() => handleResend()}>
               <Icon name='reload' />
             </button>
           </div>

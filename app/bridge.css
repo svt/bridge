@@ -77,6 +77,16 @@ button {
   padding: 0;
 }
 
+.Button--utility {
+  border: none;
+  background: none;
+  border-radius: 5px;
+}
+
+.Button--utility:hover {
+  background: var(--base-color--shade1);
+}
+
 .Button,
 .Button--accent,
 .Button--primary,

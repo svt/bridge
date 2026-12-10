@@ -6,7 +6,9 @@ const bridge = require('bridge')
 
 const Server = require('./lib/Server')
 const Session = require('./lib/Session')
+const SessionManager = require('./lib/SessionManager')
 const registerTools = require('./lib/tools')
+const { randomUUID } = require('crypto')
 
 const OpenAIModel = require('./lib/models/OpenAIModel')
 const AnthropicModel = require('./lib/models/AnthropicModel')
@@ -35,30 +37,6 @@ const LEGAL_TOAST = 'Enabling AI models or third-party MCP services allows them 
 
 const CHAT_HISTORY_MAX_LENGTH = 100
 
-const session = new Session()
-const server = new Server()
-const chatHistory = []
-
-/**
- * Generate a short random ID
- * @returns { string }
- */
-function generateId () {
-  return Math.random().toString(36).slice(2)
-}
-
-/**
- * Append a message to chatHistory,
- * keeping the list within CHAT_HISTORY_MAX_LENGTH
- * @param { object } msg
- */
-function appendToHistory (msg) {
-  chatHistory.push(msg)
-  if (chatHistory.length > CHAT_HISTORY_MAX_LENGTH) {
-    chatHistory.splice(0, chatHistory.length - CHAT_HISTORY_MAX_LENGTH)
-  }
-}
-
 let model
 const settings = {
   provider: 'openai',
@@ -67,7 +45,56 @@ const settings = {
   baseUrl: undefined
 }
 
-registerTools(server, session)
+const sessions = new SessionManager(async () => {
+  if (!model) throw new Error('Agent is not configured')
+  const currentSettings = { ...settings }
+  const ModelClass = MODELS[currentSettings.provider]
+  const sessionModel = new ModelClass()
+  await sessionModel.initialize({
+    model: currentSettings.model,
+    [currentSettings.provider]: { apiKey: currentSettings.apiKey, baseUrl: currentSettings.baseUrl }
+  })
+  const agent = new Session()
+  const server = new Server()
+  registerTools(server, agent)
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+  await server.connect(serverTransport)
+  await agent.addClient('bridge', clientTransport)
+  agent.setModel(sessionModel)
+  return agent
+})
+
+function sessionSnapshot (session) {
+  return {
+    id: session.id,
+    title: session.title,
+    createdAt: session.createdAt,
+    updatedAt: session.updatedAt,
+    messages: [...session.messages],
+    busy: session.busy,
+    requestId: session.requestId,
+    version: session.version || 0
+  }
+}
+
+function publishSession (session) {
+  if (sessions.get(session.id) !== session) return
+  session.updatedAt = Date.now()
+  session.version = (session.version || 0) + 1
+  bridge.events.emit('agent.session', sessionSnapshot(session))
+}
+
+function appendMessage (session, message) {
+  session.messages.push({ ...message, id: randomUUID(), sessionId: session.id, requestId: session.requestId })
+  if (session.messages.length > CHAT_HISTORY_MAX_LENGTH) session.messages.shift()
+  publishSession(session)
+}
+
+function requireSession (id) {
+  const session = sessions.get(id)
+  if (!session) throw new Error('Session not found')
+  return session
+}
 
 async function serveHtml ({ js, css }) {
   return bridge.server.serveString(`
@@ -134,7 +161,6 @@ exports.activate = async () => {
    */
   async function initializeModel () {
     model = undefined
-    session.setModel(undefined)
 
     const ModelClass = MODELS[settings.provider]
     if (!ModelClass) {
@@ -153,15 +179,15 @@ exports.activate = async () => {
       return
     }
 
-    model = new ModelClass()
-    await model.initialize({
+    const initialized = new ModelClass()
+    await initialized.initialize({
       model: settings.model,
       [settings.provider]: {
         apiKey: settings.apiKey,
         baseUrl: settings.baseUrl
       }
     })
-    session.setModel(model)
+    model = initialized
   }
 
   /*
@@ -190,15 +216,11 @@ exports.activate = async () => {
       baseUrl: settings.baseUrl
     })
 
-    await initializeModel()
-  })
-
-  /*
-  Register a command to retrieve the
-  current conversation history
-  */
-  bridge.commands.registerCommand('agent.getHistory', () => {
-    return { messages: [...chatHistory] }
+    try {
+      await initializeModel()
+    } finally {
+      bridge.state.apply('_agent', { available: true, configured: !!model })
+    }
   })
 
   /*
@@ -239,75 +261,64 @@ exports.activate = async () => {
 
   await initializeModel()
 
-  /*
-  Setup server
-  */
-  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
-  server.connect(serverTransport)
+  bridge.commands.registerCommand('agent.createSession', async () => {
+    const session = await sessions.create()
+    publishSession(session)
+    return sessionSnapshot(session)
+  })
 
-  /*
-  Setup session
-  */
-  session.addClient('bridge', clientTransport)
+  bridge.commands.registerCommand('agent.listSessions', () => sessions.list().map(sessionSnapshot))
+  bridge.commands.registerCommand('agent.getSession', id => sessionSnapshot(requireSession(id)))
+  bridge.commands.registerCommand('agent.deleteSession', async id => {
+    const removed = await sessions.remove(id)
+    if (removed) bridge.events.emit('agent.sessionDeleted', { sessionId: id })
+    return removed
+  })
+  bridge.commands.registerCommand('agent.respond', (sessionId, approvalId, approved) => {
+    const session = requireSession(sessionId)
+    const pending = session.pendingApproval
+    if (!pending || pending.id !== approvalId || typeof approved !== 'boolean') throw new Error('Approval is no longer pending')
+    session.pendingApproval = undefined
+    const message = session.messages.find(item => item.id === approvalId)
+    if (message) message.approved = approved
+    publishSession(session)
+    pending.resolve(approved)
+  })
+  bridge.commands.registerCommand('agent.query', ({ sessionId, requestId, text } = {}) => {
+    const session = requireSession(sessionId)
+    if (session.busy) throw new Error('A request is already in progress')
+    if (typeof text !== 'string' || !text.trim()) throw new Error('A message is required')
+    session.busy = true
+    session.requestId = requestId || randomUUID()
+    if (!session.messages.length) session.title = text.trim().slice(0, 60)
+    appendMessage(session, { type: 'user', text: text.trim() })
 
-  bridge.commands.registerCommand('agent.query', async msg => {
-    if (!msg?.text) {
-      return
-    }
-
-    const userMsg = {
-      ...msg,
-      id: generateId(),
-      type: 'user'
-    }
-
-    appendToHistory(userMsg)
-    bridge.events.emit('agent.message', userMsg)
-
-    function callback (err, props) {
-      if (err) {
-        bridge.events.emit('agent.message', {
-          text: err?.message,
-          type: 'error'
-        })
-        return
-      }
-
+    const callback = (err, props) => {
+      if (err) throw err
       if (props?.interactive) {
         return new Promise(resolve => {
-          const id = `agent.interact-${Math.floor(Math.random() * 10000)}`
-          bridge.commands.registerCommand(id, res => {
-            bridge.commands.removeCommand(id)
-            resolve(res)
-          }, false)
-
-          bridge.events.emit('agent.message', {
-            type: 'agent',
-            ...props,
-            command: id
-          })
+          const approvalId = randomUUID()
+          session.pendingApproval = { id: approvalId, resolve }
+          session.messages.push({ id: approvalId, sessionId, requestId: session.requestId, type: 'confirm', text: props.text })
+          publishSession(session)
         })
-      } else {
-        const agentMsg = {
-          ...props,
-          id: generateId(),
-          type: props?.type || 'agent'
-        }
-        appendToHistory(agentMsg)
-        bridge.events.emit('agent.message', agentMsg)
       }
+      appendMessage(session, { ...props, type: props?.type || 'agent' })
     }
 
-    try {
-      await session.query(msg, callback)
-    } catch (err) {
-      bridge.events.emit('agent.message', {
-        text: err.message,
-        type: 'error'
-      })
-    }
+    Promise.resolve().then(() => session.agent.query({ text: text.trim() }, callback)).catch(err => {
+      appendMessage(session, { type: 'error', text: err.message })
+    }).finally(() => {
+      session.busy = false
+      publishSession(session)
+      if (sessions.get(sessionId) === session) bridge.events.emit('agent.requestComplete', { sessionId, requestId: session.requestId })
+    })
+    return { sessionId, requestId: session.requestId }
   })
+  bridge.state.apply('_agent', { available: true, configured: !!model })
 }
 
-exports.deactivate = () => {
+exports.deactivate = async () => {
+  bridge.state.apply('_agent', { available: false, configured: false })
+  await sessions.terminate()
 }

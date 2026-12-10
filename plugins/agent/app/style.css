@@ -21,3 +21,47 @@ html, body {
   border-bottom: 1px solid var(--base-color--shade1);
   overflow-y: scroll;
 }
+
+.Chat-header, .Chat-session {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-bottom: 1px solid var(--base-color--shade1);
+}
+
+.Chat-title, .Chat-sessionName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Chat-headerButton {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 0;
+  background: none;
+}
+
+.Chat-backIcon { transform: rotate(180deg); }
+.Chat-sessions { overflow-y: auto; }
+.Chat-sessionName { text-align: left; border: 0; background: none; }
+.Chat-empty, .Chat-error { padding: 12px; }
+
+html.is-palette-chat, html.is-palette-chat body, html.is-palette-chat #root {
+  height: 100%;
+  overflow: hidden;
+}
+
+.PaletteChat {
+  height: 100%;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.PaletteChat-error { padding: 10px; color: var(--base-color--alert); }

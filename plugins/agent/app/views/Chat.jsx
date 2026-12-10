@@ -1,192 +1,150 @@
 import React from 'react'
 import bridge from 'bridge'
 
-import * as message from '../utils/message'
-
-import { ChatMessageToolUse } from '../components/ChatMessageToolUse'
-import { ChatMessage } from '../components/ChatMessage'
-import { ChatLoading } from '../components/ChatLoading'
+import { ChatConversation } from '../components/ChatConversation'
 import { ChatFooter } from '../components/ChatFooter'
 import { ChatHero } from '../components/ChatHero'
-import { ChatInteractionConfirm } from '../components/ChatInteractionConfirm'
 import { NotConfigured } from '../components/NotConfigured'
-
-const MESSAGE_RENDERER = {
-  confirm: ChatInteractionConfirm,
-  toolUse: ChatMessageToolUse,
-  default: ChatMessage
-}
-
-const CUSTOM_PROVIDER = 'custom'
+import { Icon } from '../components/Icon'
 
 export function Chat () {
-  const [messages, setMessages] = React.useState([])
-  const [isWaitingForAnswer, setIsWaitingForAnswer] = React.useState()
-  const [model, setModel] = React.useState()
-  const [contextUsage, setContextUsage] = React.useState(0)
-  const [isConfigured, setIsConfigured] = React.useState(true)
-
+  const [session, setSession] = React.useState()
+  const [sessions, setSessions] = React.useState([])
+  const [showSessions, setShowSessions] = React.useState(false)
+  const [isConfigured, setIsConfigured] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const selectedRef = React.useRef()
+  const sendingRef = React.useRef(false)
   const conversationRef = React.useRef()
 
   React.useEffect(() => {
-    function checkSettings (settings) {
-      if (settings?.provider === CUSTOM_PROVIDER) {
-        setIsConfigured(!!settings?.baseUrl)
-      } else {
-        setIsConfigured(!!settings?.apiKey)
-      }
-    }
+    let active = true
+    const subscriptions = []
 
-    /*
-    This function triggers checkSettings whenever
-    the _userDefaults-object of the state changes
-    */
-    function onStateChange (newState, set) {
-      if (!Object.prototype.hasOwnProperty.call(set, '_userDefaults')) {
-        return
-      }
-      const settings = newState?._userDefaults?.['bridge-plugin-agent']?.settings
-      checkSettings(settings)
-    }
-
-    /*
-    This function triggers the checkSettings
-    function on initial component load
-    */
-    async function initialCheck () {
-      const settings = await bridge.state.get('_userDefaults.bridge-plugin-agent.settings')
-      checkSettings(settings)
-    }
-
-    function unload () {
-      bridge.events.off('state.change', onStateChange)
-    }
-
-    bridge.events.on('state.change', onStateChange)
-    window.addEventListener('beforeunload', unload)
-
-    initialCheck()
-    return () => {
-      window.removeEventListener('beforeunload', unload)
-      unload()
-    }
-  }, [])
-
-  React.useEffect(() => {
-    async function loadHistory () {
-      const res = await bridge.commands.executeCommand('agent.getHistory')
-      if (!res?.messages?.length) {
-        return
-      }
-
-      setMessages(res.messages.map(msg => ({ ...msg, fromHistory: true })))
-
-      const lastWithModel = [...res.messages].reverse().find(m => m.model)
-      if (lastWithModel?.model) {
-        setModel(lastWithModel.model)
-      }
-
-      const lastWithUsage = [...res.messages].reverse().find(m => m.contextUsage !== undefined)
-      if (lastWithUsage?.contextUsage !== undefined) {
-        setContextUsage(lastWithUsage.contextUsage)
-      }
-    }
-    loadHistory()
-  }, [])
-
-  React.useEffect(() => {
-    function handleReceiveMessage (msg) {
-      if (msg.type === 'agent') {
-        setIsWaitingForAnswer(false)
-      }
-
-      if (msg.type === 'agent' && msg.model) {
-        setModel(msg.model)
-      }
-
-      if (msg.contextUsage !== undefined) {
-        setContextUsage(msg.contextUsage)
-      }
-
-      setMessages(current => {
-        return [...current, msg]
+    function updateSession (next) {
+      if (!active) return
+      setSessions(current => {
+        const previous = current.find(item => item.id === next.id)
+        if (previous && previous.version > next.version) return current
+        return [next, ...current.filter(item => item.id !== next.id)].sort((first, second) => second.updatedAt - first.updatedAt)
       })
-    }
-    bridge.events.on('agent.message', handleReceiveMessage)
-
-    window.onbeforeunload = () => {
-      bridge.events.off('agent.message', handleReceiveMessage)
+      if (selectedRef.current === next.id) {
+        setSession(current => current?.id === next.id && current.version > next.version ? current : next)
+      }
     }
 
+    function onDeleted ({ sessionId }) {
+      setSessions(current => current.filter(item => item.id !== sessionId))
+      if (selectedRef.current === sessionId) {
+        selectedRef.current = undefined
+        setSession(undefined)
+      }
+    }
+
+    function onStateChange (state) {
+      setIsConfigured(!!state?._agent?.configured)
+    }
+
+    async function setup () {
+      for (const [event, handler] of [['agent.session', updateSession], ['agent.sessionDeleted', onDeleted], ['state.change', onStateChange]]) {
+        await bridge.events.on(event, handler)
+        if (!active) {
+          bridge.events.off(event, handler)
+          return
+        }
+        subscriptions.push([event, handler])
+      }
+      const [available, existing] = await Promise.all([
+        bridge.state.get('_agent'),
+        bridge.commands.executeCommand('agent.listSessions')
+      ])
+      if (!active) return
+      setIsConfigured(!!available?.configured)
+      existing.forEach(updateSession)
+      if (existing.length && !selectedRef.current) {
+        selectedRef.current = existing[0].id
+        setSession(existing[0])
+      }
+    }
+
+    setup().catch(err => active && setError(err.message))
     return () => {
-      bridge.events.off('agent.message', handleReceiveMessage)
+      active = false
+      subscriptions.forEach(([event, handler]) => bridge.events.off(event, handler))
     }
   }, [])
 
-  function handleSendMessage (msg) {
-    const msgObj = message.messageFactory(msg)
-    bridge.commands.executeCommand(`agent.query`, msgObj)
-    setIsWaitingForAnswer(true)
+  function selectSession (next) {
+    selectedRef.current = next?.id
+    setSession(next)
+    setShowSessions(false)
+    setError('')
   }
 
-  function handleScrollToBottom () {
-    if (!conversationRef.current) {
-      return
+  async function handleSendMessage ({ text }) {
+    if (sendingRef.current || session?.busy || !text?.trim()) return
+    sendingRef.current = true
+    setError('')
+    try {
+      let current = session
+      if (!current) {
+        current = await bridge.commands.executeCommand('agent.createSession')
+        selectSession(current)
+      }
+      await bridge.commands.executeCommand('agent.query', { sessionId: current.id, text })
+      const updated = await bridge.commands.executeCommand('agent.getSession', current.id)
+      if (selectedRef.current === updated.id) setSession(previous => previous?.id === updated.id && previous.version > updated.version ? previous : updated)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      sendingRef.current = false
     }
-    conversationRef.current.scrollTo(0, conversationRef.current.scrollHeight)
   }
+
+  async function deleteSession (item) {
+    if (!window.confirm(`Delete "${item.title}"?`)) return
+    try {
+      await bridge.commands.executeCommand('agent.deleteSession', item.id)
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const messages = session?.messages || []
+  const lastModel = [...messages].reverse().find(item => item.model)
+  const lastUsage = [...messages].reverse().find(item => item.contextUsage !== undefined)
+  const canChat = isConfigured || !!session
 
   return (
     <div className='Chat'>
-      <div ref={conversationRef} className='Chat-conversation'>
-        {
-          !isConfigured &&
-          <NotConfigured />
-        }
-        {
-          messages.length === 0 && isConfigured &&
-          <ChatHero onSend={msg => handleSendMessage(msg)} />
-        }
-        {
-          messages
-            .filter(message => message?.text)
-            .map(message => {
-              const Component = MESSAGE_RENDERER[message?.type] || MESSAGE_RENDERER.default
-              
-              return (
-                <div key={message?.id} className='Chat-message'>
-                  <Component
-                    {...message}
-                    animate={!message?.fromHistory}
-                    onSend={msg => handleSendMessage(msg)}
-                    onRender={() => handleScrollToBottom()}
-                  />
-                </div>
-              )
-            })
-        }
-        {
-          isWaitingForAnswer &&
-          (
-            <div className='Chat-message'>
-              <ChatLoading />
+      <header className='Chat-header'>
+        <button className='Chat-headerButton' title={showSessions ? 'Back to chat' : 'Sessions'} aria-label={showSessions ? 'Back to chat' : 'Sessions'} onClick={() => setShowSessions(!showSessions)}>
+          <span className={showSessions ? 'Chat-backIcon' : ''}><Icon name={showSessions ? 'back' : 'list'} /></span>
+        </button>
+        <span className='Chat-title'>{showSessions ? 'Sessions' : session?.title || 'New chat'}</span>
+        <button className='Chat-headerButton' title='New chat' aria-label='New chat' onClick={() => selectSession(undefined)}><Icon name='add' /></button>
+      </header>
+      {error && <div className='Chat-error' role='alert'>{error}</div>}
+      {showSessions ? (
+        <div className='Chat-sessions'>
+          {sessions.length === 0 && <div className='Chat-empty'>No sessions yet</div>}
+          {sessions.map(item => (
+            <div className='Chat-session' key={item.id}>
+              <button className='Chat-sessionName' onClick={() => selectSession(item)}>{item.title}</button>
+              <button className='Chat-headerButton' title='Delete session' aria-label='Delete session' onClick={() => deleteSession(item)}><Icon name='close' /></button>
             </div>
-          )
-        }
-      </div>
-      {
-        isConfigured &&
-        (
-          <div className='Chat-footer'>
-            <ChatFooter
-              model={model}
-              contextUsage={contextUsage}
-              isThinking={!!isWaitingForAnswer}
-              onSend={msg => handleSendMessage(msg)}
-            />
+          ))}
+        </div>
+      ) : (
+        <>
+          <div ref={conversationRef} className='Chat-conversation'>
+            {!canChat && <NotConfigured />}
+            {messages.length === 0 && canChat && <ChatHero onSend={handleSendMessage} />}
+            <ChatConversation messages={messages} busy={session?.busy} onSend={handleSendMessage} onRender={() => conversationRef.current?.scrollTo(0, conversationRef.current.scrollHeight)} />
           </div>
-        )
-      }
+          {canChat && <div className='Chat-footer'><ChatFooter model={lastModel?.model} contextUsage={lastUsage?.contextUsage || 0} isThinking={!!session?.busy} onSend={handleSendMessage} /></div>}
+        </>
+      )}
     </div>
   )
 }
