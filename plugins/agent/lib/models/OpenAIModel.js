@@ -4,19 +4,8 @@ const z = require('zod')
 
 const DEFAULT_MODEL = 'gpt-4o-mini'
 
-/**
- * Model ID prefixes known to support
- * the Responses API with tools and
- * built-in web_search
- *
- * @type { string[] }
- */
-const SUPPORTED_MODEL_PATTERNS = [
-  'gpt-4o',
-  'gpt-4.1',
-  'o3',
-  'o4'
-]
+const GENERAL_PURPOSE_MODEL_PATTERN = /^(?:ft:)?(?:gpt-|o\d+(?:-|$))/i
+const SPECIALIZED_MODEL_PATTERN = /(?:^|[-:])(?:audio|transcribe|tts|realtime|image|embedding|moderation|instruct|search-preview)(?:[-:]|$)/i
 
 /**
  * @typedef {{
@@ -94,8 +83,7 @@ class OpenAIModel extends Model {
       const models = []
       for await (const model of res) {
         const id = model.id.toLowerCase()
-        const supported = SUPPORTED_MODEL_PATTERNS.some(p => id.startsWith(p))
-        if (!supported) {
+        if (!GENERAL_PURPOSE_MODEL_PATTERN.test(id) || SPECIALIZED_MODEL_PATTERN.test(id)) {
           continue
         }
         models.push({
