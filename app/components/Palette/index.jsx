@@ -312,7 +312,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
           document.body
         )
       }
-      <ThinkingOutline targetRef={outlineTargetRef} active={open && agentThinking} />
+      <ThinkingOutline targetRef={outlineTargetRef} active={agentThinking} />
       <div ref={outlineTargetRef} className={`Palette-input ${open ? 'is-open' : ''} ${(result.some(({ rows }) => rows.length) || (agentAvailable && query) || (open && agentMode)) ? 'has-results' : ''} ${(windowUtils.isWindows() && windowUtils.isElectron()) ? 'is-windows' : ''}`}>
         {agentChatMounted && (
           <div style={{ display: open && agentMode ? '' : 'none' }}>

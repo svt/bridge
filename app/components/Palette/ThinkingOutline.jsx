@@ -1,7 +1,7 @@
 import React from 'react'
 import { v4 as uuidv4 } from 'uuid'
 
-const BORDER_WIDTH = 1.25
+const BORDER_WIDTH = 1.5
 
 export function ThinkingOutline ({ targetRef, active }) {
   const [id] = React.useState(() => uuidv4())

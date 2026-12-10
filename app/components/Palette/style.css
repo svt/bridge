@@ -31,7 +31,7 @@
 
 .Palette-thinkingGlow {
   stroke-width: 2.8;
-  stroke-dasharray: 15 85;
+  stroke-dasharray: 30 70;
   stroke-dashoffset: 0;
   opacity: 0.3;
   filter: blur(2.6px);
@@ -39,7 +39,7 @@
 }
 
 .Palette-thinkingStroke {
-  stroke-dasharray: 14 86;
+  stroke-dasharray: 29 71;
   stroke-dashoffset: 0;
   opacity: 0.9;
   animation: Palette-borderTravel 2.5s linear infinite;
