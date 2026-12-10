@@ -15,6 +15,8 @@
 - Implemented a more user friendly SMPTE timecode input component in the inspector
 - A new segmented input option for enums in the inspector
 - The ability to change input controls for a specific type using ui.control
+- The palette can now interact directly with the agent
+- The ability to have multiple sessions in the agent
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
