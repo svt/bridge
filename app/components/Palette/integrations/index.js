@@ -4,6 +4,7 @@
 
 import items from './items'
 import commands from './commands'
+import sessions from './sessions'
 
 /**
  * Export all available integrations
@@ -15,6 +16,7 @@ import commands from './commands'
  * input starts with it, all others are skipped in that case
  */
 export default [
+  sessions,
   items,
   commands
 ]
