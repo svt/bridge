@@ -1,0 +1,41 @@
+.SessionList {
+  overflow-y: auto;
+}
+
+.SessionList-empty {
+  padding: 12px;
+}
+
+.SessionList-session {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-bottom: 1px solid var(--base-color--shade1);
+}
+
+.SessionList-name {
+  flex: 1;
+  padding-left: 10px;
+  min-width: 0;
+  
+  text-align: left;
+  text-overflow: ellipsis;
+  
+  border: 0;
+  background: none;
+  
+  white-space: nowrap;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.SessionList-delete {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border: 0;
+  background: none;
+}

@@ -4,6 +4,7 @@ import bridge from 'bridge'
 import { ChatConversation } from '../components/ChatConversation'
 import { ChatFooter } from '../components/ChatFooter'
 import { ChatHero } from '../components/ChatHero'
+import { SessionList } from '../components/SessionList'
 import { NotConfigured } from '../components/NotConfigured'
 import { Icon } from '../components/Icon'
 
@@ -118,23 +119,15 @@ export function Chat () {
   return (
     <div className='Chat'>
       <header className='Chat-header'>
-        <button className='Chat-headerButton' title={showSessions ? 'Back to chat' : 'Sessions'} aria-label={showSessions ? 'Back to chat' : 'Sessions'} onClick={() => setShowSessions(!showSessions)}>
-          <span className={showSessions ? 'Chat-backIcon' : ''}><Icon name={showSessions ? 'back' : 'list'} /></span>
+        <button className='Chat-headerButton Button--utility' title={showSessions ? 'Back to chat' : 'Sessions'} aria-label={showSessions ? 'Back to chat' : 'Sessions'} onClick={() => setShowSessions(!showSessions)}>
+          <Icon name={showSessions ? 'back' : 'clockOutline'} />
         </button>
         <span className='Chat-title'>{showSessions ? 'Sessions' : session?.title || 'New chat'}</span>
-        <button className='Chat-headerButton' title='New chat' aria-label='New chat' onClick={() => selectSession(undefined)}><Icon name='add' /></button>
+        <button className='Chat-headerButton Button--utility' title='New chat' aria-label='New chat' onClick={() => selectSession(undefined)}><Icon name='add' /></button>
       </header>
       {error && <div className='Chat-error' role='alert'>{error}</div>}
       {showSessions ? (
-        <div className='Chat-sessions'>
-          {sessions.length === 0 && <div className='Chat-empty'>No sessions yet</div>}
-          {sessions.map(item => (
-            <div className='Chat-session' key={item.id}>
-              <button className='Chat-sessionName' onClick={() => selectSession(item)}>{item.title}</button>
-              <button className='Chat-headerButton' title='Delete session' aria-label='Delete session' onClick={() => deleteSession(item)}><Icon name='close' /></button>
-            </div>
-          ))}
-        </div>
+        <SessionList sessions={sessions} onSelect={selectSession} onDelete={deleteSession} />
       ) : (
         <>
           <div ref={conversationRef} className='Chat-conversation'>

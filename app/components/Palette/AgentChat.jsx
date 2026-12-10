@@ -18,7 +18,7 @@ function execute (bridge, command, ...args) {
   ]).finally(() => clearTimeout(timeout))
 }
 
-export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, onSession, onBack, onClose }) {
+export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, onSession, onBack, onClose, onThinkingChange }) {
   const [local] = React.useContext(LocalContext)
   const [session, setSession] = React.useState()
   const [frameApi, setFrameApi] = React.useState()
@@ -127,6 +127,16 @@ export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, 
     if (open) inputRef.current?.focus()
   }, [open])
 
+  const busy = sending || session?.busy
+
+  React.useEffect(() => {
+    onThinkingChange(!!busy)
+  }, [busy, onThinkingChange])
+
+  React.useEffect(() => {
+    return () => onThinkingChange(false)
+  }, [onThinkingChange])
+
   function newChat () {
     sessionIdRef.current = undefined
     onSession(undefined)
@@ -136,7 +146,6 @@ export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, 
     inputRef.current?.focus()
   }
 
-  const busy = sending || session?.busy
   let frameSrc
   if (widgetUri && session?.id) {
     const url = new URL(widgetUri, window.location.href)

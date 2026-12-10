@@ -7,6 +7,7 @@ import integrations from './integrations'
 import { CommandModal } from '../CommandModal'
 import { Icon } from '../Icon'
 import { AgentChat } from './AgentChat'
+import { ThinkingOutline } from './ThinkingOutline'
 import { SharedContext } from '../../sharedContext'
 
 import * as windowUtils from '../../utils/window'
@@ -17,6 +18,7 @@ const paletteSessions = new Map()
 export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) => {
   const [shared] = React.useContext(SharedContext)
   const elRef = React.useRef()
+  const outlineTargetRef = React.useRef()
   const inputRef = React.useRef()
   const inputVersionRef = React.useRef(0)
   const agentChatKeyRef = React.useRef(0)
@@ -26,6 +28,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
   const [agentMode, setAgentMode] = React.useState(false)
   const [agentChatMounted, setAgentChatMounted] = React.useState(false)
   const [agentChatKey, setAgentChatKey] = React.useState(0)
+  const [agentThinking, setAgentThinking] = React.useState(false)
   const [activeSessionId, setActiveSessionId] = React.useState()
   const [initialMessage, setInitialMessage] = React.useState('')
   const [agentRegistered, setAgentRegistered] = React.useState(false)
@@ -309,7 +312,8 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
           document.body
         )
       }
-      <div className={`Palette-input ${open ? 'is-open' : ''} ${(result.some(({ rows }) => rows.length) || (agentAvailable && query) || (open && agentMode)) ? 'has-results' : ''} ${(windowUtils.isWindows() && windowUtils.isElectron()) ? 'is-windows' : ''}`}>
+      <ThinkingOutline targetRef={outlineTargetRef} active={open && agentThinking} />
+      <div ref={outlineTargetRef} className={`Palette-input ${open ? 'is-open' : ''} ${(result.some(({ rows }) => rows.length) || (agentAvailable && query) || (open && agentMode)) ? 'has-results' : ''} ${(windowUtils.isWindows() && windowUtils.isElectron()) ? 'is-windows' : ''}`}>
         {agentChatMounted && (
           <div style={{ display: open && agentMode ? '' : 'none' }}>
           <AgentChat
@@ -318,6 +322,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
             initialMessage={initialMessage}
             widgetUri={shared?._widgets?.['bridge.plugins.agent']?.uri}
             open={open && agentMode}
+            onThinkingChange={setAgentThinking}
             onSession={id => {
               if (agentChatKey !== agentChatKeyRef.current) return
               if (id) paletteSessions.set(workspaceId, id)

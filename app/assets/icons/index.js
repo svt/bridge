@@ -29,6 +29,7 @@ import editDetail from './edit-detail.svg'
 import placeholder from './placeholder.svg'
 import preferences from './preferences.svg'
 import stayOnTopOn from './stay-on-top-on.svg'
+import clockOutline from './clock-outline.svg'
 import stayOnTopOff from './stay-on-top-off.svg'
 
 import windowClose from './window-close.svg'
@@ -70,6 +71,7 @@ export default {
   stayOnTopOff,
   colorSuccess,
   colorWarning,
+  clockOutline,
   windowClose,
   windowRestore,
   windowMaximize,

@@ -22,7 +22,7 @@ html, body {
   overflow-y: scroll;
 }
 
-.Chat-header, .Chat-session {
+.Chat-header {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -30,7 +30,7 @@ html, body {
   border-bottom: 1px solid var(--base-color--shade1);
 }
 
-.Chat-title, .Chat-sessionName {
+.Chat-title {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -39,19 +39,19 @@ html, body {
 }
 
 .Chat-headerButton {
-  display: grid;
-  place-items: center;
+  display: flex;
+  padding: 5px;
   width: 30px;
   height: 30px;
-  padding: 4px;
+
   border: 0;
   background: none;
+
+  align-items: center;
+  justify-content: center;
 }
 
-.Chat-backIcon { transform: rotate(180deg); }
-.Chat-sessions { overflow-y: auto; }
-.Chat-sessionName { text-align: left; border: 0; background: none; }
-.Chat-empty, .Chat-error { padding: 12px; }
+.Chat-error { padding: 12px; }
 
 html.is-palette-chat, html.is-palette-chat body, html.is-palette-chat #root {
   height: 100%;

@@ -131,7 +131,7 @@ export function ChatFooter ({ model, contextUsage = 0, isThinking = false, onSen
           <div className='ChatFooter-actionLabel'>{model}</div>
         </div>
         <div className='ChatFooter-actionSection'>
-          <button className='ChatFooter-button' onClick={() => handleSendMessage()} disabled={isThinking} title='Send message' aria-label='Send message'>
+          <button className='ChatFooter-button Button--utility' onClick={() => handleSendMessage()} disabled={isThinking} title='Send message' aria-label='Send message'>
             <Icon name='send' />
           </button>
         </div>
