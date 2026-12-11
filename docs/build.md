@@ -18,7 +18,7 @@ Most often the preferred version is the latest LTS release.
 **macOS build requirements**
 - Xcode build tools
 
-Run `npm ci` in the project root. This will automatically install dependencies for the core software and any bundled plugins.
+Run `npm ci --legacy-peer-deps` in the project root. This installs dependencies for the core software and any bundled plugins. The flag is needed because the Standard ESLint config declares support for ESLint 8, while Bridge uses ESLint 10 with compatibility adapters.
 
 ### 3. Create a build
 Run one of the build commands specified in `package.json`. These differ based on the platform used. A binary will be created in the `bin` directory.   

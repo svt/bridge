@@ -55,7 +55,7 @@ export function ChatFooter ({ model, contextUsage = 0, isThinking = false, onSen
   }, [])
 
   function handleSendMessage () {
-    if (!input || input?.length === 0) {
+    if (!input || input?.length === 0 || isThinking) {
       return
     }
     onSend({ text: input })
@@ -118,6 +118,7 @@ export function ChatFooter ({ model, contextUsage = 0, isThinking = false, onSen
         onChange={e => setInput(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder='Type a message'
+        disabled={isThinking}
       />
       <div className='ChatFooter-actions'>
         <div className='ChatFooter-actionSection'>
@@ -130,7 +131,7 @@ export function ChatFooter ({ model, contextUsage = 0, isThinking = false, onSen
           <div className='ChatFooter-actionLabel'>{model}</div>
         </div>
         <div className='ChatFooter-actionSection'>
-          <button className='ChatFooter-button' onClick={() => handleSendMessage()}>
+          <button className='ChatFooter-button Button--utility' onClick={() => handleSendMessage()} disabled={isThinking} title='Send message' aria-label='Send message'>
             <Icon name='send' />
           </button>
         </div>

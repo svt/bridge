@@ -1,4 +1,13 @@
 const tabs = require('./tabs')
+const { findTabById } = require('../Tabs/tabs')
+
+test('dragged tab preserves a numeric id when resolving transfer data', () => {
+  const items = [{ id: 'original' }, { id: 12345 }, { id: 'last' }]
+
+  expect(findTabById(items, '12345')).toBe(items[1])
+  expect(findTabById(items, 'last')).toBe(items[2])
+  expect(findTabById(items, 'missing')).toBeUndefined()
+})
 
 test('getUniqueTabId should skip ids that already exist', () => {
   const existing = {

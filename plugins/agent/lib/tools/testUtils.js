@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: MIT
 
-/* eslint-env jest */
-
 jest.mock('bridge', () => ({
   state: { get: jest.fn() },
   types: { getType: jest.fn() },

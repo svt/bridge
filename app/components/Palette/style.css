@@ -1,7 +1,60 @@
 .Palette {
+  --agent-thinking-c1: rgba(88, 162, 255, 0.95);
+  --agent-thinking-c2: rgba(109, 214, 194, 0.9);
+  --agent-thinking-c3: rgba(239, 184, 104, 0.85);
+  --agent-thinking-c4: rgba(202, 138, 255, 0.88);
+
   position: relative;
   -webkit-app-region: no-drag;
   app-region: no-drag;
+}
+
+.Palette-thinkingOutline {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.Palette-thinkingOutline.is-visible {
+  opacity: 1;
+}
+
+.Palette-thinkingGlow,
+.Palette-thinkingStroke {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.Palette-thinkingGlow {
+  stroke-width: 2.8;
+  stroke-dasharray: 30 70;
+  stroke-dashoffset: 0;
+  opacity: 0.3;
+  filter: blur(2.6px);
+  animation: Palette-borderTravel 2.5s linear infinite;
+}
+
+.Palette-thinkingStroke {
+  stroke-dasharray: 29 71;
+  stroke-dashoffset: 0;
+  opacity: 0.9;
+  animation: Palette-borderTravel 2.5s linear infinite;
+}
+
+@keyframes Palette-borderTravel {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .Palette-thinkingGlow,
+  .Palette-thinkingStroke {
+    animation: none;
+  }
 }
 
 .Palette-backdrop {
@@ -135,4 +188,84 @@
   font-size: 0.8em;
   font-family: var(--base-fontFamily--mono);
   opacity: 0.5;
+}
+
+.Palette-askAgent {
+  display: flex;
+  width: 100%;
+  padding: 8px;
+
+  text-align: left;
+  background: none;
+  border: 0;
+
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.Palette-askAgent > .Icon {
+  margin-right: 0.4em;
+}
+
+.Palette-askAgent:focus, .Palette-askAgent:hover {
+  background: var(--base-color--shade1);
+}
+
+.Palette-agentHeader,
+.Palette-agentForm {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+  padding: 5px;
+}
+
+.Palette-agentTitle {
+  flex: 1;
+  min-width: 0;
+  
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.Palette-agentButton {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  padding: 3px;
+  
+  border: 0;
+  background: none;
+  
+  align-items: center;
+  justify-content: center;
+}
+
+.Palette-agentFrame { height: min(50vh, 400px); min-height: 60px; }
+.Palette-agentFrame .Frame-frame { height: 100%; }
+.Palette-agentMessages { min-height: 60px; padding: 8px; }
+.Palette-agentError { padding: 8px; color: var(--base-color--alert); }
+
+.Palette-agentForm {
+  border-top: 1px solid var(--base-color--shade1);
+}
+
+.Palette-agentForm input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3em;
+
+  border: none;
+  background: none;
+
+  color: inherit;
+  font-size: 1em;
+  font-family: var(--base-fontFamily--primary);
+}
+
+@media (max-width: 600px) {
+  .Palette-input {
+    max-width: min(92vw, 500px);
+  }
 }

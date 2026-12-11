@@ -4,19 +4,22 @@ import bridge from 'bridge'
 import './style.css'
 import { Icon } from '../Icon'
 
-export function ChatInteractionConfirm ({ type, text, command, onSend = () => {}, onRender = () => {} }) {
-  const [status, setStatus] = React.useState()
-  
-  function handleConfirm (confirmed) {
-    setStatus(confirmed)
-    bridge.commands.executeRawCommand(command, confirmed)
+export function ChatInteractionConfirm ({ id, sessionId, text, approved }) {
+  const [error, setError] = React.useState('')
+
+  async function handleConfirm (confirmed) {
+    try {
+      await bridge.commands.executeCommand('agent.respond', sessionId, id, confirmed)
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   return (
-    <div className={`ChatInteractionConfirm ${status !== undefined && 'ChatInteractionConfirm--done'}`}>
+    <div className={`ChatInteractionConfirm ${approved !== undefined && 'ChatInteractionConfirm--done'}`}>
       <div className='ChatInteractionConfirm-content'>
         {
-          status === true &&
+          approved === true &&
           (
             <div className='ChatInteractionConfirm-icon'>
               <Icon name='success' preserveColors />
@@ -24,7 +27,7 @@ export function ChatInteractionConfirm ({ type, text, command, onSend = () => {}
           )
         }
         {
-          status === false &&
+          approved === false &&
           (
             <div className='ChatInteractionConfirm-icon'>
               <Icon name='error' preserveColors />
@@ -34,7 +37,7 @@ export function ChatInteractionConfirm ({ type, text, command, onSend = () => {}
         {text}
       </div>
       {
-        status === undefined &&
+          approved === undefined &&
         (
         <div className='ChatInteractionConfirm-actions'>
           <button className='Button Button--accent ChatInteractionConfirm-button' onClick={() => handleConfirm(true)}>
@@ -46,6 +49,7 @@ export function ChatInteractionConfirm ({ type, text, command, onSend = () => {}
         </div>
         )
       }
+      {error && <div role='alert'>{error}</div>}
     </div>
   )
 }

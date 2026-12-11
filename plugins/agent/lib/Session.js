@@ -50,6 +50,7 @@ const QUERY_LOOP_MAX_ITERATIONS = 10
 class Session {
   #clients = new Map()
   #model
+  #terminated = false
 
   #authDetails = {}
 
@@ -91,9 +92,11 @@ class Session {
 
   async #queryLoop (query, callback, iterator = 0) {
     const res = await this.#model.query(query)
+    if (this.#terminated) return
     const toolResults = []
 
     for (const content of res.content) {
+      if (this.#terminated) return
       if (content.type === 'text') {
         callback(null, {
           model: this.#model?.model,
@@ -111,6 +114,8 @@ class Session {
           const message = auth?.authMessage || `Allow tool ${content.name}?`
           const userAuthorized = await this.#authorizeTool(message, callback)
 
+          if (this.#terminated) return
+
           if (!userAuthorized) {
             toolResults.push({
               request: content,
@@ -121,6 +126,8 @@ class Session {
         }
 
         const toolRes = await this.callRoutedTool(content.name, content.arguments)
+
+        if (this.#terminated) return
 
         if (toolRes) {
           await callback(null, {
@@ -222,6 +229,7 @@ class Session {
   }
 
   async terminate () {
+    this.#terminated = true
     for (const client of this.#clients.values()) {
       await client.close()
     }

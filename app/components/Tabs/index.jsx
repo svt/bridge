@@ -1,6 +1,7 @@
 import React from 'react'
 
 import { Icon } from '../Icon'
+import { findTabById } from './tabs'
 
 import './style.css'
 
@@ -54,8 +55,13 @@ export function Tabs ({
       return
     }
 
-    onReorder(id, i)
-    onActivate(id)
+    const tab = findTabById(tabs, id)
+    if (!tab) {
+      return
+    }
+
+    onReorder(tab.id, i)
+    onActivate(tab.id)
   }
 
   function handleTabDragStart (e, id) {
