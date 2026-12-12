@@ -10,6 +10,7 @@ require('./shortcuts')
 require('./commands')
 require('./messages')
 require('./settings')
+require('./secrets')
 require('./widgets')
 require('./client')
 require('./events')
@@ -30,6 +31,7 @@ class API {
     this.commands = props.Commands
     this.messages = props.Messages
     this.settings = props.Settings
+    this.secrets = props.Secrets
     this.widgets = props.Widgets
     this.client = props.Client
     this.events = props.Events
@@ -51,6 +53,7 @@ DIController.main.register('API', API, [
   'Commands',
   'Messages',
   'Settings',
+  'Secrets',
   'Widgets',
   'Client',
   'Events',

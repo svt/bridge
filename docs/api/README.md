@@ -8,6 +8,7 @@ Bridge provides a JavaScript api for use in plugins and their widgets.
 - [Events](#events)
   - [Available events](#available-events)
 - [State](#state)
+- [Secrets](#secrets)
 - [Server](#server)
 - [Widgets](#widgets)
 - [Settings](#settings)
@@ -237,6 +238,17 @@ updated state as it was just fetched
 await bridge.state.get()
 const fullState = bridge.state.getLocalState()
 ```
+
+## Secrets
+Plugin backends can store string secrets separately from shared state. Each plugin has its own namespace, derived from its host-created plugin context. The current policy allows a plugin to read, write, and delete its own secrets; it does not support sharing secrets between plugins.
+
+```javascript
+await bridge.secrets.set('api-key', 'example-secret')
+const apiKey = await bridge.secrets.get('api-key')
+await bridge.secrets.delete('api-key')
+```
+
+`get` returns `undefined` if the secret does not exist. These methods are not available in widgets or browser code. Secrets are not part of project files and may not be readable on another machine or OS account.
 
 ## Server
 The server api provides methods for serving files through Bridge's internal web server. This allows the frontend to load static resources even when running as a server deployment. It's often used together with [widgets](#widgets).
