@@ -2,10 +2,10 @@ const { randomUUID } = require('crypto')
 
 class SessionManager {
   #sessions = new Map()
-  #createSession
+  #createAgent
 
-  constructor (createSession) {
-    this.#createSession = createSession
+  constructor (createAgent) {
+    this.#createAgent = createAgent
   }
 
   async create () {
@@ -17,7 +17,7 @@ class SessionManager {
       messages: [],
       busy: false,
       pendingApproval: undefined,
-      agent: await this.#createSession()
+      agent: await this.#createAgent()
     }
     this.#sessions.set(session.id, session)
     return session

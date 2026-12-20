@@ -9,4 +9,6 @@ async function getExposedCommands () {
   return (await bridge.commands.executeCommand('commands.listCommands')) || []
 }
 
-module.exports = { getExposedCommands }
+module.exports = {
+  getExposedCommands
+}

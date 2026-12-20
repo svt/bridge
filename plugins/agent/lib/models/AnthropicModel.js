@@ -84,7 +84,7 @@ class AnthropicModel extends Model {
    * Convert an Anthropic API response to
    * the internal MCPResponse format
    * @param { object } res
-   * @returns { import('../Session').MCPResponse }
+  * @returns { import('../Agent').MCPResponse }
    */
   #convertToMCPResponse (res) {
     const content = res.content
@@ -117,7 +117,7 @@ class AnthropicModel extends Model {
   /**
    * Convert an MCP tool result to the
    * Anthropic tool_result block format
-   * @param { import('../Session').MCPToolTuple } data
+  * @param { import('../Agent').MCPToolTuple } data
    * @returns { object }
    */
   #convertFromMCPToolResult (data) {
@@ -130,7 +130,7 @@ class AnthropicModel extends Model {
 
   /**
    * Query the model
-   * @param { import('../Session').MCPQuery } query
+  * @param { import('../Agent').MCPQuery } query
    */
   async query (query) {
     const convertedTools = (query.tools || []).map(tool => this.#convertFromMCPTool(tool))

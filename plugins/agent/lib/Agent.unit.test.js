@@ -9,21 +9,21 @@ jest.mock('@modelcontextprotocol/sdk/client', () => ({
   }))
 }))
 
-const Session = require('./Session')
+const Agent = require('./Agent')
 
 test('does not execute a tool after its session is terminated during approval', async () => {
-  const session = new Session()
-  await session.addClient('bridge', {})
-  session.setModel({ query: jest.fn(async () => ({ content: [{ type: 'tool_use', name: 'bridge_change', arguments: {} }] })) })
+  const agent = new Agent()
+  await agent.addClient('bridge', {})
+  agent.setModel({ query: jest.fn(async () => ({ content: [{ type: 'tool_use', name: 'bridge_change', arguments: {} }] })) })
   let resolveApproval
   let notifyApproval
   const approvalStarted = new Promise(resolve => { notifyApproval = resolve })
-  const query = session.query({ text: 'Change something' }, () => {
+  const query = agent.query({ text: 'Change something' }, () => {
     notifyApproval()
     return new Promise(resolve => { resolveApproval = resolve })
   })
   await approvalStarted
-  await session.terminate()
+  await agent.terminate()
   resolveApproval(true)
   await query
   expect(mockCallTool).not.toHaveBeenCalled()
