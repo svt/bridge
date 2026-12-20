@@ -32,6 +32,7 @@ const MODELS = {
 }
 
 const SETTINGS_STATE_PATH = '_userDefaults.bridge-plugin-agent.settings'
+const API_KEY_SECRET = 'apiKey'
 
 const LEGAL_TOAST = 'Enabling AI models or third-party MCP services allows them to access the content of the workspaces you use with the agent. Read more below.'
 
@@ -138,17 +139,39 @@ exports.activate = async () => {
     ]
   })
 
+  let secretStoreError
+  const settingsReady = (async () => {
+    const [provider, model, baseUrl] = await Promise.all([
+      bridge.state.get(`${SETTINGS_STATE_PATH}.provider`),
+      bridge.state.get(`${SETTINGS_STATE_PATH}.model`),
+      bridge.state.get(`${SETTINGS_STATE_PATH}.baseUrl`)
+    ])
+
+    if (provider) settings.provider = provider
+    if (model) settings.model = model
+    if (baseUrl !== undefined) settings.baseUrl = baseUrl
+
+    try {
+      settings.apiKey = await bridge.secrets.get(API_KEY_SECRET)
+    } catch (err) {
+      secretStoreError = 'Secure secret storage is unavailable'
+    }
+
+    await initializeModel()
+  })()
+
   /*
   Register a command for the settings
   UI to retrieve the current state
   */
-  bridge.commands.registerCommand('agent.getSettings', () => {
+  bridge.commands.registerCommand('agent.getSettings', async () => {
+    await settingsReady
     return {
       provider: settings.provider,
       model: settings.model,
-      apiKey: settings.apiKey || '',
       baseUrl: settings.baseUrl || '',
-      hasKey: !!settings.apiKey
+      hasKey: !!settings.apiKey,
+      secretStoreError
     }
   })
 
@@ -196,14 +219,24 @@ exports.activate = async () => {
   re-initialize the model
   */
   bridge.commands.registerCommand('agent.setSettings', async (payload) => {
+    await settingsReady
+
+    if (payload.apiKey !== undefined) {
+      if (typeof payload.apiKey !== 'string') throw new Error('API key must be a string')
+      if (payload.apiKey) {
+        await bridge.secrets.set(API_KEY_SECRET, payload.apiKey)
+      } else {
+        await bridge.secrets.delete(API_KEY_SECRET)
+      }
+      settings.apiKey = payload.apiKey
+      secretStoreError = undefined
+    }
+
     if (payload.provider) {
       settings.provider = payload.provider
     }
     if (payload.model) {
       settings.model = payload.model
-    }
-    if (payload.apiKey !== undefined) {
-      settings.apiKey = payload.apiKey
     }
     if (payload.baseUrl !== undefined) {
       settings.baseUrl = payload.baseUrl
@@ -212,7 +245,6 @@ exports.activate = async () => {
     await bridge.state.apply(SETTINGS_STATE_PATH, {
       provider: settings.provider,
       model: settings.model,
-      apiKey: settings.apiKey,
       baseUrl: settings.baseUrl
     })
 
@@ -236,30 +268,7 @@ exports.activate = async () => {
     return { models }
   })
 
-  /*
-  Load persisted settings from
-  state, falling back to config.json
-  */
-  const defaults = await bridge.state.get('_userDefaults')
-  const persisted = defaults?.['bridge-plugin-agent']?.settings
-
-  if (persisted?.provider) {
-    settings.provider = persisted.provider
-  }
-
-  if (persisted?.model) {
-    settings.model = persisted.model
-  }
-
-  if (persisted?.apiKey) {
-    settings.apiKey = persisted.apiKey
-  }
-
-  if (persisted?.baseUrl !== undefined) {
-    settings.baseUrl = persisted.baseUrl
-  }
-
-  await initializeModel()
+  await settingsReady
 
   bridge.commands.registerCommand('agent.createSession', async () => {
     const session = await sessions.create()
