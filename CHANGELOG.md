@@ -18,6 +18,7 @@
 - The palette can now interact directly with the agent
 - The ability to have multiple sessions in the agent
 - The agent can now modify layouts
+- A secrets api
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
