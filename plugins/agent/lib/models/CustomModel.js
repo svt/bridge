@@ -95,7 +95,7 @@ class CustomModel extends Model {
    * Convert an OpenAI Chat Completions response to
    * the internal MCPResponse format
    * @param { object } res
-   * @returns { import('../Session').MCPResponse }
+  * @returns { import('../Agent').MCPResponse }
    */
   #convertToMCPResponse (res) {
     const content = []
@@ -129,7 +129,7 @@ class CustomModel extends Model {
   /**
    * Convert an MCP tool result to the
    * OpenAI Chat Completions tool message format
-   * @param { import('../Session').MCPToolTuple } data
+  * @param { import('../Agent').MCPToolTuple } data
    * @returns { object }
    */
   #convertFromMCPToolResult (data) {
@@ -143,7 +143,7 @@ class CustomModel extends Model {
   /**
    * Query the model using the
    * OpenAI-compatible Chat Completions API
-   * @param { import('../Session').MCPQuery } query
+  * @param { import('../Agent').MCPQuery } query
    */
   async query (query) {
     const convertedTools = (query.tools || []).map(tool => this.#convertFromMCPTool(tool))

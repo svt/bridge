@@ -47,7 +47,7 @@ const SessionError = require('./errors/SessionError')
 
 const QUERY_LOOP_MAX_ITERATIONS = 10
 
-class Session {
+class Agent {
   #clients = new Map()
   #model
   #terminated = false
@@ -74,7 +74,7 @@ class Session {
 
   /**
    * Set the model to
-   * use for this session
+  * use for this agent
    * @param { import('./Model').Model } model
    */
   setModel (model) {
@@ -237,4 +237,4 @@ class Session {
   }
 }
 
-module.exports = Session
+module.exports = Agent

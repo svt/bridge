@@ -123,7 +123,7 @@ class OpenAIModel extends Model {
    * Convert an OpenAI Responses API response to
    * the internal MCPResponse format
    * @param { object } res
-   * @returns { import('../Session').MCPResponse }
+  * @returns { import('../Agent').MCPResponse }
    */
   #convertToMCPResponse (res) {
     return {
@@ -140,7 +140,7 @@ class OpenAIModel extends Model {
   /**
    * Convert an MCP tool result to the
    * OpenAI function_call_output format
-   * @param { import('../Session').MCPToolTuple } data
+  * @param { import('../Agent').MCPToolTuple } data
    * @returns { object }
    */
   #convertFromMCPToolResult (data) {
@@ -153,7 +153,7 @@ class OpenAIModel extends Model {
 
   /**
    * Query the model
-   * @param { import('../Session').MCPQuery } query
+  * @param { import('../Agent').MCPQuery } query
    */
   async query (query) {
     const convertedTools = (query.tools || []).map(tool => this.#convertFromMCPTool(tool))

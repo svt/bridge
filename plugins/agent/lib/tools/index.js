@@ -13,12 +13,12 @@ const getState = require('./getState')
 /**
  * Register all MCP tools on the provided
  * server and configure auth details on
- * the provided session
+ * the provided agent
  *
  * @param { import('../Server') } server
- * @param { import('../Session') } session
+ * @param { import('../Agent') } agent
  */
-function registerTools (server, session) {
+function registerTools (server, agent) {
   const tools = [
     getItems,
     getAllTypes,
@@ -35,7 +35,7 @@ function registerTools (server, session) {
 
   for (const tool of tools) {
     server.mcpServer.registerTool(tool.name, tool.definition, tool.handler)
-    session.addAuthDetailForTool(tool.auth.toolName, tool.auth.detail)
+    agent.addAuthDetailForTool(tool.auth.toolName, tool.auth.detail)
   }
 }
 

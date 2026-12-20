@@ -92,7 +92,7 @@ export function Chat () {
         current = await bridge.commands.executeCommand('agent.createSession')
         selectSession(current)
       }
-      await bridge.commands.executeCommand('agent.query', { sessionId: current.id, text })
+      await bridge.commands.executeCommand('agent.query', current.id, text)
       const updated = await bridge.commands.executeCommand('agent.getSession', current.id)
       if (selectedRef.current === updated.id) setSession(previous => previous?.id === updated.id && previous.version > updated.version ? previous : updated)
     } catch (err) {
