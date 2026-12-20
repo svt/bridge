@@ -17,10 +17,14 @@
 - The ability to change input controls for a specific type using ui.control
 - The palette can now interact directly with the agent
 - The ability to have multiple sessions in the agent
+- The agent can now modify layouts
+- A secrets api
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
 - Redesigned the play and stop buttons
+### Fixed
+- An issue where tab names could overflow
 
 ## 1.0.3
 ### Added

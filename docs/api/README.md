@@ -8,6 +8,7 @@ Bridge provides a JavaScript api for use in plugins and their widgets.
 - [Events](#events)
   - [Available events](#available-events)
 - [State](#state)
+- [Secrets](#secrets)
 - [Server](#server)
 - [Widgets](#widgets)
 - [Settings](#settings)
@@ -44,14 +45,14 @@ This is a global operation as commands can only be registered once per workspace
 The third argument is either a boolean `returns`, indicating whether the handler returns a value (defaults to `true`), or a `metadata` object. When `metadata` is provided, `returns` becomes the fourth argument.
 
 #### Metadata
-Metadata describes a command to other consumers, such as the agent plugin, which discovers commands through `commands.list`.
+Metadata describes a command to other consumers, such as the agent plugin, which discovers commands through `commands.listCommands`.
 
 | Key | Type | Description |
 | --- | ---- | ----------- |
 | `label` | `string` | A short, human-readable name for the command, shown in the palette. Defaults to an empty string, in which case the id is shown |
 | `description` | `string` | A short description of what the command does, defaults to an empty string |
 | `args` | `object` | A [JSON schema](https://json-schema.org) describing the array of positional arguments, see the example below |
-| `exposed` | `boolean` | Whether the command is listed by `commands.list`, defaults to `false` |
+| `exposed` | `boolean` | Whether the command is listed by `commands.listCommands`, defaults to `false` |
 
 Commands are not exposed unless `exposed` is explicitly set to `true`.
 
@@ -80,7 +81,7 @@ bridge.commands.registerCommand('my-plugin.addTarget', addTarget, {
 })
 ```
 
-### `bridge.commands.executeCommand('commands.list'): Promise<{ id, label, description, args }[]>`
+### `bridge.commands.executeCommand('commands.listCommands'): Promise<{ id, label, description, args }[]>`
 List all commands registered with `exposed: true`. Commands without metadata are never included.
 
 ### `bridge.commands.executeCommand(id[, ...parameters]): Promise<unknown>`
@@ -237,6 +238,17 @@ updated state as it was just fetched
 await bridge.state.get()
 const fullState = bridge.state.getLocalState()
 ```
+
+## Secrets
+Plugin backends can store string secrets separately from shared state. Each plugin has its own namespace, derived from its host-created plugin context. The current policy allows a plugin to read, write, and delete its own secrets; it does not support sharing secrets between plugins.
+
+```javascript
+await bridge.secrets.set('api-key', 'example-secret')
+const apiKey = await bridge.secrets.get('api-key')
+await bridge.secrets.delete('api-key')
+```
+
+`get` returns `undefined` if the secret does not exist. These methods are not available in widgets or browser code. Secrets are not part of project files and may not be readable on another machine or OS account.
 
 ## Server
 The server api provides methods for serving files through Bridge's internal web server. This allows the frontend to load static resources even when running as a server deployment. It's often used together with [widgets](#widgets).

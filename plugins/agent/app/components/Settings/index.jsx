@@ -18,18 +18,25 @@ export function Settings () {
   })
   const [models, setModels] = React.useState([])
   const [isLoadingModels, setIsLoadingModels] = React.useState(false)
+  const [error, setError] = React.useState('')
+  const [secretStoreError, setSecretStoreError] = React.useState('')
+  const [isSaving, setIsSaving] = React.useState(false)
 
   React.useEffect(() => {
     async function load () {
-      const res = await bridge.commands.executeCommand('agent.getSettings')
-      setSettings(current => ({
-        ...current,
-        provider: res?.provider || current.provider,
-        model: res?.model || current.model,
-        apiKey: res?.apiKey || current.apiKey,
-        baseUrl: res?.baseUrl || current.baseUrl,
-        hasExistingKey: !!res?.hasKey
-      }))
+      try {
+        const res = await bridge.commands.executeCommand('agent.getSettings')
+        setSettings(current => ({
+          ...current,
+          provider: res?.provider || current.provider,
+          model: res?.model || current.model,
+          baseUrl: res?.baseUrl || current.baseUrl,
+          hasExistingKey: !!res?.hasKey
+        }))
+        setSecretStoreError(res?.secretStoreError || '')
+      } catch (err) {
+        setError('Unable to load agent settings')
+      }
     }
     load()
   }, [])
@@ -64,26 +71,39 @@ export function Settings () {
 
   async function handleValueChange (updates) {
     const updated = { ...settings, ...updates }
-    setSettings(updated)
+    const keyChanged = Object.prototype.hasOwnProperty.call(updates, 'apiKey')
 
     const payload = {
       provider: updated.provider,
       model: updated.model,
-      apiKey: updated.apiKey,
       baseUrl: updated.baseUrl
     }
+    if (keyChanged) payload.apiKey = updates.apiKey
 
+    setIsSaving(true)
     try {
       await bridge.commands.executeCommand('agent.setSettings', payload)
-      if (payload.apiKey) {
-        setSettings(current => ({ ...current, hasExistingKey: true }))
-      }
-    } catch (_) {}
+      setSettings(current => ({
+        ...current,
+        ...updates,
+        ...(keyChanged ? { apiKey: '', hasExistingKey: !!updates.apiKey } : {})
+      }))
+      setError('')
+      if (keyChanged) setSecretStoreError('')
+      return true
+    } catch (err) {
+      setError('Unable to save agent settings')
+      return false
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   function handleProviderChange (e) {
     setModels([])
-    handleValueChange({ provider: e.target.value, model: '', apiKey: '', baseUrl: '', hasExistingKey: false })
+    const updates = { provider: e.target.value, model: '', baseUrl: '' }
+    if (settings.hasExistingKey) updates.apiKey = ''
+    handleValueChange(updates)
   }
 
   function handleModelChange (e) {
@@ -91,12 +111,8 @@ export function Settings () {
   }
 
   async function handleApiKeyBlur () {
-    if (!settings.apiKey && !settings.hasExistingKey) return
-    await handleValueChange({ apiKey: settings.apiKey })
-    if (!settings.apiKey) {
-      setSettings(current => ({ ...current, hasExistingKey: false }))
-    }
-    fetchModels()
+    if (!settings.apiKey) return
+    if (await handleValueChange({ apiKey: settings.apiKey })) fetchModels()
   }
 
   async function handleBaseUrlBlur () {
@@ -114,6 +130,7 @@ export function Settings () {
         <select
           value={settings.provider}
           onChange={handleProviderChange}
+          disabled={isSaving}
         >
           {PROVIDERS.map(p => (
             <option key={p.id} value={p.id}>{p.label}</option>
@@ -139,6 +156,7 @@ export function Settings () {
             onChange={e => setSettings(s => ({ ...s, baseUrl: e.target.value }))}
             onBlur={handleBaseUrlBlur}
             placeholder='http://localhost:11434/v1'
+            disabled={isSaving}
           />
         </div>
       )}
@@ -159,13 +177,16 @@ export function Settings () {
           }
         </div>
         <input
-          type='text'
+          type='password'
           className='Input'
-          placeholder='Api key'
+          placeholder={settings.hasExistingKey ? 'API key stored' : 'API key'}
           value={settings.apiKey}
           onChange={e => setSettings(s => ({ ...s, apiKey: e.target.value }))}
           onBlur={handleApiKeyBlur}
+          disabled={isSaving}
         />
+        {settings.hasExistingKey && <button type='button' className='Button' disabled={isSaving || !!settings.apiKey} onClick={() => handleValueChange({ apiKey: '' })}>Clear API key</button>}
+        {(error || secretStoreError) && <div role='alert'>{error || secretStoreError}</div>}
       </div>
 
       <div className='Settings-section'>
@@ -182,6 +203,7 @@ export function Settings () {
                 <select
                   value={settings.model}
                   onChange={handleModelChange}
+                  disabled={isSaving}
                 >
                   {models.map(m => (
                     <option key={m.id} value={m.id}>{m.name}</option>

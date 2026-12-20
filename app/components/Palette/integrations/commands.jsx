@@ -13,7 +13,7 @@ async function listCommands () {
     return cache
   }
   const bridge = await api.load()
-  cache = (await bridge.commands.executeCommand('commands.list')) || []
+  cache = (await bridge.commands.executeCommand('commands.listCommands')) || []
   cachedAt = Date.now()
   return cache
 }

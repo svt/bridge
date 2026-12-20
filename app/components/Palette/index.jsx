@@ -41,7 +41,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
     let active = true
     setAgentRegistered(false)
     if (open && agentRunning) {
-      api.load().then(bridge => bridge.commands.executeCommand('commands.has', 'agent.query'))
+      api.load().then(bridge => bridge.commands.executeCommand('commands.hasCommand', 'agent.query'))
         .then(registered => {
           if (!active) return
           setAgentRegistered(!!registered)

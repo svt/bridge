@@ -22,11 +22,6 @@
   box-sizing: border-box;
 }
 
-.Tabs-tab {
-  width: 100%;
-  max-width: 200px;
-}
-
 .Tabs-tab.is-draggedOver,
 .Tabs-filler.is-draggedOver {
   background: var(--base-color--shade1);
@@ -34,9 +29,11 @@
 
 .Tabs-tab {
   position: relative;
+  width: 100%;
+  max-width: 200px;
 
   margin: 2px;
-  padding: 0.4em 0.5em;
+  padding: 0.4em 2em;
 
   text-align: center;
   box-sizing: border-box;
@@ -44,6 +41,10 @@
   background: var(--base-color--shade2);
 
   border-radius: 3px;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
   overflow: hidden;
 }
 
