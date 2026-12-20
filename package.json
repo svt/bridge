@@ -52,7 +52,7 @@
     "react-colorful": "^5.5.1",
     "semver": "^7.3.5",
     "utf-8-validate": "^5.0.10",
-    "uuid": "^8.3.2",
+    "uuid": "^11.1.1",
     "ws": "^8.17.1"
   },
   "devDependencies": {
