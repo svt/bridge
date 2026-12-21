@@ -11,6 +11,12 @@ Developed for CasparCG but can control anything that supports OSC.
 ![Screenshot](/media/screenshot.png)
 ![Screenshot with timeline](/media/screenshot-2.png)
 
+<p align="center">
+  <img src="media/agent-1.gif" alt="Agent example 1" width="49%" />
+  <img src="media/agent-2.gif" alt="Agent example 2" width="49%" />
+</p>
+
+
 ## Goals
 - [x] ⚡️ To be a server agnostic, lightweight and quick playout client
 - [x] 🧑‍💻 To be easily extendable with plugins and encourage contribution 
