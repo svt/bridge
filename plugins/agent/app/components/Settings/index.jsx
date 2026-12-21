@@ -165,8 +165,8 @@ export function Settings () {
         <h3>
           {
             isCustom
-            ? 'API Key (optional)'
-            : 'API Key'
+              ? 'API Key (optional)'
+              : 'API Key'
           }
         </h3>
         <div className='Settings-description'>
@@ -176,16 +176,25 @@ export function Settings () {
               : `Enter your ${currentProvider?.label} API key`
           }
         </div>
-        <input
-          type='password'
-          className='Input'
-          placeholder={settings.hasExistingKey ? 'API key stored' : 'API key'}
-          value={settings.apiKey}
-          onChange={e => setSettings(s => ({ ...s, apiKey: e.target.value }))}
-          onBlur={handleApiKeyBlur}
-          disabled={isSaving}
-        />
-        {settings.hasExistingKey && <button type='button' className='Button' disabled={isSaving || !!settings.apiKey} onClick={() => handleValueChange({ apiKey: '' })}>Clear API key</button>}
+        {
+          settings.hasExistingKey
+          ? (
+            <button type='button' className='Button' disabled={isSaving || !!settings.apiKey} onClick={() => handleValueChange({ apiKey: '' })}>
+              Change API key
+            </button>
+          )
+          : (
+            <input
+              type='password'
+              className='Input'
+              placeholder={settings.hasExistingKey ? 'API key stored' : 'API key'}
+              value={settings.apiKey}
+              onChange={e => setSettings(s => ({ ...s, apiKey: e.target.value }))}
+              onBlur={handleApiKeyBlur}
+              disabled={isSaving}
+            />
+          )
+        }
         {(error || secretStoreError) && <div role='alert'>{error || secretStoreError}</div>}
       </div>
 

@@ -46,7 +46,7 @@ test('changing the model does not resend or clear the stored key', () => {
 })
 
 test('save only a newly entered key and keep it masked', async () => {
-  const { tree } = renderSettings({ apiKey: 'new-key', hasExistingKey: true })
+  const { tree } = renderSettings({ apiKey: 'new-key' })
   const input = findElements(tree, 'input').find(element => element.props.type === 'password')
   await input.props.onBlur()
 
@@ -55,16 +55,16 @@ test('save only a newly entered key and keep it masked', async () => {
   })
 })
 
-test('do not erase an existing key on blur', async () => {
+test('do not expose or erase an existing key', () => {
   const { tree } = renderSettings({ hasExistingKey: true })
   const input = findElements(tree, 'input').find(element => element.props.type === 'password')
-  await input.props.onBlur()
+  expect(input).toBeUndefined()
   expect(bridge.commands.executeCommand).not.toHaveBeenCalled()
 })
 
 test('clear a stored key only through the explicit command', () => {
   const { tree } = renderSettings({ hasExistingKey: true })
-  const button = findElements(tree, 'button').find(element => element.props.children === 'Clear API key')
+  const button = findElements(tree, 'button').find(element => element.props.children === 'Change API key')
   button.props.onClick()
 
   expect(bridge.commands.executeCommand).toHaveBeenCalledWith('agent.setSettings', {
@@ -74,7 +74,7 @@ test('clear a stored key only through the explicit command', () => {
 
 test('disable clearing a stored key while a replacement is being entered', () => {
   const { tree } = renderSettings({ hasExistingKey: true, apiKey: 'replacement' })
-  const button = findElements(tree, 'button').find(element => element.props.children === 'Clear API key')
+  const button = findElements(tree, 'button').find(element => element.props.children === 'Change API key')
   expect(button.props.disabled).toBe(true)
 })
 
