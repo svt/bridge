@@ -53,7 +53,7 @@ export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, 
         onSession(sessionId)
         applySession(created)
       }
-      await execute(bridge, 'agent.query', { sessionId, text: text.trim() })
+      await execute(bridge, 'agent.query', sessionId, text.trim())
       applySession(await execute(bridge, 'agent.getSession', sessionId))
       setInput('')
     } catch (err) {
