@@ -165,7 +165,7 @@ export function AgentChat ({ initialSessionId, initialMessage, widgetUri, open, 
       {frameSrc && frameApi ? <Frame className='Palette-agentFrame' src={frameSrc} api={frameApi} title='Agent conversation' doUpdateTheme={local?.appliedTheme} autoresize={false} /> : <div className='Palette-agentMessages'>{session && !widgetUri ? 'Agent view is unavailable' : busy && 'Thinking...'}</div>}
       {error && <div className='Palette-agentError' role='alert'>{error}</div>}
       <form className='Palette-agentForm' onSubmit={event => { event.preventDefault(); send(input) }}>
-        <input ref={inputRef} value={input} onChange={event => setInput(event.target.value)} placeholder='Message Agent' disabled={!!busy} />
+        <input ref={inputRef} value={input} onChange={event => setInput(event.target.value)} placeholder='Type a message' disabled={!!busy} />
         <button className='Palette-agentButton Button--utility' type='submit' disabled={!!busy || !input.trim()}>
           <Icon name='send' />
         </button>
