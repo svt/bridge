@@ -13,6 +13,16 @@
     "bridge",
     "plugin"
   ],
+  "contributes": {
+    "shortcuts": [
+      {
+        "id": "bridge.caspar.loadSelected",
+        "action": "command:caspar.loadSelected",
+        "description": "Load selected Caspar media",
+        "trigger": ["F3"]
+      }
+    ]
+  },
   "author": "Axel Boberg (axel.boberg@svt.se)",
   "license": "UNLICENSED",
   "dependencies": {

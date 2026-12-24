@@ -19,6 +19,7 @@
 - The ability to have multiple sessions in the agent
 - The agent can now modify layouts
 - A secrets api
+- A shortcut for loading caspar media in the foreground, defaulting to using 'F3'
 ### Changed
 - Updated dependencies
 - Updated to Electron 45

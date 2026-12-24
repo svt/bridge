@@ -93,6 +93,10 @@ async function sendMediaCommand (serverId, command, item, auto) {
   return commands.sendCommand(serverId, command, item?.data?.caspar?.target, item?.data?.caspar?.loop, seek, length, undefined, auto, item?.data?.caspar)
 }
 
+const loadBackgroundMedia = (serverId, item) => {
+  return sendMediaCommand(serverId, 'loadbg', item, item?.data?.caspar?.auto)
+}
+
 const PLAY_HANDLERS = {
   'bridge.caspar.clear': (serverId, item) => {
     return commands.sendCommand(serverId, 'clear', item?.data?.caspar)
@@ -103,12 +107,14 @@ const PLAY_HANDLERS = {
   'bridge.caspar.media': (serverId, item) => {
     return sendMediaCommand(serverId, 'play', item)
   },
+  'bridge.caspar.loadFg': (serverId, item) => {
+    return sendMediaCommand(serverId, 'load', item)
+  },
   'bridge.caspar.image-scroller': async (serverId, item) => {
     return commands.sendCommand(serverId, 'playImageScroller', item?.data?.caspar?.target, item?.data?.caspar)
   },
-  'bridge.caspar.load': (serverId, item) => {
-    return sendMediaCommand(serverId, 'loadbg', item, item?.data?.caspar?.auto)
-  },
+  'bridge.caspar.load': loadBackgroundMedia,
+  'bridge.caspar.loadBg': loadBackgroundMedia,
   'bridge.caspar.template': (serverId, item) => {
     return commands.sendCommand(serverId, 'cgAdd', item?.data?.caspar?.target, processTemplateData(item), true, item?.data?.caspar)
   },
@@ -201,6 +207,61 @@ async function checkIsLive () {
   return true
 }
 
+async function loadSelected (context) {
+  const instanceId = context?.caller?.instanceId
+  if (context?.caller?.type !== 'client' || typeof instanceId !== 'string' || !(await checkIsLive())) {
+    return
+  }
+
+  const connections = await bridge.client.getAllConnections()
+  const matchingConnections = connections.filter(connection => connection.instanceId === instanceId)
+  if (matchingConnections.length !== 1) {
+    return
+  }
+
+  const selection = await bridge.client.getSelection(matchingConnections[0].id)
+  for (const itemId of selection) {
+    let temporaryId
+    try {
+      const item = await bridge.items.getItem(itemId)
+      if (!item?.type || item?.data?.disabled) {
+        continue
+      }
+
+      const type = await bridge.types.getType(item.type)
+      if (item.type !== 'bridge.caspar.media' && !type?.ancestors?.includes('bridge.caspar.media')) {
+        continue
+      }
+      temporaryId = await bridge.items.createItem('bridge.caspar.loadFg', {
+        caspar: item.data?.caspar,
+        inPoint: item.data?.inPoint,
+        outPoint: item.data?.outPoint,
+        delay: 0,
+        onPlay: 0,
+        onEnd: 0
+      })
+      await bridge.items.playItem(temporaryId, { immediate: true })
+    } catch (err) {
+      logger.warn(err.message)
+    } finally {
+      if (temporaryId) {
+        try {
+          await bridge.commands.executeCommand('scheduler.abort', `end:${temporaryId}`)
+        } catch (err) {
+          logger.warn(err.message)
+        }
+        try {
+          await bridge.items.deleteItems([temporaryId])
+        } catch (err) {
+          logger.warn(err.message)
+        }
+      }
+    }
+  }
+}
+
+bridge.commands.registerCommand('caspar.loadSelected', loadSelected, { withContext: true })
+
 /*
 Register a listener for the item.play event and
 call the matching handler for the item type
@@ -271,7 +332,7 @@ This will recursively schedule
 the endItem function
 */
 bridge.events.on('item.end', async coldItem => {
-  if (!coldItem?.id) {
+  if (!coldItem?.id || coldItem.type === 'bridge.caspar.loadFg') {
     return
   }
 
