@@ -20,6 +20,7 @@
 - The agent can now modify layouts
 - A secrets api
 - A shortcut for loading caspar media in the foreground, defaulting to using 'F3'
+- Add support for expressions in time inputs
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
