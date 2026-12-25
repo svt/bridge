@@ -64,6 +64,9 @@ export function VariableStringInput ({
   value = '',
   data = {},
   onChange = () => {},
+  onKeyDown = () => {},
+  onBlur = () => {},
+  invalid = false,
   variableContext = {},
   large
 }) {
@@ -97,6 +100,8 @@ export function VariableStringInput ({
   }
 
   function handleKeyDown (e) {
+    onKeyDown(e)
+    if (e.defaultPrevented) return
     if (!suggestion) {
       return
     }
@@ -115,6 +120,8 @@ export function VariableStringInput ({
         data={data}
         onChange={newValue => onChange(newValue)}
         onKeyDown={e => handleKeyDown(e)}
+        onBlur={onBlur}
+        invalid={invalid}
         onScroll={e => handleScroll(e)}
         large={large}
       />

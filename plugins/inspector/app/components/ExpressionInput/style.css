@@ -1,0 +1,10 @@
+.ExpressionInput {
+  width: 100%;
+  min-width: 0;
+}
+
+.ExpressionInput-error {
+  margin: 3px 5px 0;
+  color: var(--color-error, #e06c75);
+  font-size: 0.75em;
+}

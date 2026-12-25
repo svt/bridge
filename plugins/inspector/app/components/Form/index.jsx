@@ -44,8 +44,10 @@ import { SegmentedInput } from '../SegmentedInput'
 import { BooleanInput } from '../BooleanInput'
 import { VariableHint } from '../VariableHint'
 import { TimecodeInput } from '../TimecodeInput'
+import { ExpressionInput } from '../ExpressionInput'
 import { VariableStringInput } from '../VariableStringInput'
 import { InspectorShortcutInput } from '../InspectorShortcutInput'
+
 import { Glyph } from '../Glyph'
 
 const PLUGIN_NAME = pkg.name
@@ -118,7 +120,15 @@ function getCommonProperties (types = []) {
       if (
         type.properties[key]?.name === properties[key]?.name &&
         type.properties[key]?.type === properties[key]?.type
-      ) continue
+      ) {
+        if (
+          !!type.properties[key]['ui.expressionByDefault'] !== !!properties[key]['ui.expressionByDefault'] ||
+          type.properties[key]['ui.unit'] !== properties[key]['ui.unit']
+        ) {
+          properties[key] = { ...properties[key], 'ui.expressionByDefault': false, 'ui.unit': undefined }
+        }
+        continue
+      }
       delete properties[key]
     }
   }
@@ -319,6 +329,7 @@ export function Form () {
     }
 
     const Component = CONTROL_COMPONENTS[property['ui.control']] || INPUT_DEFAULTS[property.type]
+    const supportsExpressions = Component === VariableStringInput || Component === TextInput
 
     function handleVariableHintClick () {
       const currentVal = getValue(property.key)
@@ -347,13 +358,30 @@ export function Form () {
                 {
                   property['ui.glyph'] && <Glyph char={property['ui.glyph']} />
                 }
-                <Component
-                  htmlFor={id}
-                  data={property}
-                  value={getValue(property.key)}
-                  variableContext={property.allowsVariables && variableContext}
-                  onChange={value => handleDataChange(property.key, value)}
-                />
+                {
+                  supportsExpressions
+                  ? (
+                    <ExpressionInput
+                      key={JSON.stringify(store.selection)}
+                      component={Component}
+                      multiline={Component === TextInput}
+                      htmlFor={id}
+                      data={property}
+                      value={getValue(property.key)}
+                      variableContext={property.allowsVariables && variableContext}
+                      onChange={value => handleDataChange(property.key, value)}
+                    />
+                  )
+                  : (
+                    <Component
+                      htmlFor={id}
+                      data={property}
+                      value={getValue(property.key)}
+                      variableContext={property.allowsVariables && variableContext}
+                      onChange={value => handleDataChange(property.key, value)}
+                    />
+                  )
+                }
                 {
                   property['ui.unit'] && <div className='Form-inputUnit'>{property['ui.unit']}</div>
                 }
@@ -399,13 +427,13 @@ export function Form () {
                 <label className='Form-inputLabel'>Name</label>
                 <VariableHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(`) }}/>
               </div>
-              <VariableStringInput variableContext={variableContext} value={getValue('name')} onChange={value => handleDataChange('name', value)} large />
+              <ExpressionInput key={JSON.stringify(store.selection)} component={VariableStringInput} variableContext={variableContext} value={getValue('name')} onChange={value => handleDataChange('name', value)} large />
             </div>
           </div>
           <div className='Form-row'>
             <div className='Form-input'>
               <label className='Form-inputLabel'>Notes</label>
-              <TextInput value={getValue('notes')} onChange={value => handleDataChange('notes', value)} />
+              <ExpressionInput key={JSON.stringify(store.selection)} component={TextInput} multiline value={getValue('notes')} onChange={value => handleDataChange('notes', value)} />
             </div>
           </div>
           <div className='Form-row'>

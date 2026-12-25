@@ -44,3 +44,15 @@ test('merge properties', () => {
     }
   })
 })
+
+test('inherited timing properties retain expression opt-in', () => {
+  const manifest = require('../plugins/types/package.json')
+  const definitions = manifest.contributes.types
+  const duration = definitions.find(definition => definition.id === 'bridge.types.duration')
+  const trimmable = definitions.find(definition => definition.id === 'bridge.types.trimmable')
+  const properties = types.mergeProperties(duration.properties, trimmable.properties)
+
+  expect(properties.duration['ui.expressionByDefault']).toBe(true)
+  expect(properties.inPoint['ui.expressionByDefault']).toBe(true)
+  expect(properties.outPoint['ui.expressionByDefault']).toBe(true)
+})

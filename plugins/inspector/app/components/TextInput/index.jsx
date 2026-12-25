@@ -10,7 +10,10 @@ import './style.css'
 export function TextInput ({
   htmlFor,
   value = '',
-  onChange = () => {}
+  onChange = () => {},
+  onKeyDown = () => {},
+  onBlur = () => {},
+  invalid = false
 }) {
   return (
     <textarea
@@ -19,6 +22,9 @@ export function TextInput ({
       className='TextInput'
       value={value}
       onChange={e => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
+      onBlur={onBlur}
+      aria-invalid={invalid}
     />
   )
 }

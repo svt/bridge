@@ -13,7 +13,9 @@ export function StringInput ({
   data = {},
   onChange = () => {},
   onKeyDown = () => {},
+  onBlur = () => {},
   onScroll = () => {},
+  invalid = false,
   large
 }) {
   return (
@@ -24,7 +26,9 @@ export function StringInput ({
       value={value || ''}
       onChange={e => onChange(e.target.value)}
       onKeyDown={e => onKeyDown(e)}
+      onBlur={onBlur}
       onScroll={e => onScroll(e)}
+      aria-invalid={invalid}
     />
   )
 }
