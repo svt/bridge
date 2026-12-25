@@ -16,6 +16,7 @@ export function StringInput ({
   onBlur = () => {},
   onScroll = () => {},
   invalid = false,
+  validationMessage = '',
   large
 }) {
   return (
@@ -29,6 +30,8 @@ export function StringInput ({
       onBlur={onBlur}
       onScroll={e => onScroll(e)}
       aria-invalid={invalid}
+      aria-description={validationMessage || undefined}
+      title={validationMessage || undefined}
     />
   )
 }

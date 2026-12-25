@@ -8,6 +8,7 @@ import React from 'react'
 import './style.css'
 
 import { StringInput } from '../StringInput'
+import { useExpressionInput } from '../../hooks/useExpressionInput'
 
 const VARIABLE_REGEX = /\$\(/g
 
@@ -64,25 +65,33 @@ export function VariableStringInput ({
   value = '',
   data = {},
   onChange = () => {},
-  onKeyDown = () => {},
   onBlur = () => {},
   invalid = false,
   variableContext = {},
   large
 }) {
-  const suggestionRef = React.useRef(null)
+  const {
+    draft,
+    error,
+    commit,
+    handleChange,
+    handleKeyDown: handleExpressionKeyDown
+  } = useExpressionInput({ value, data, onChange })
+  
   const [suggestion, setSuggestion] = React.useState()
+  const suggestionRef = React.useRef(null)
+
   const paths = React.useMemo(() => {
     return getPathsFromObject(variableContext)
   }, [variableContext])
 
   React.useEffect(() => {
-    if (!stringEndsWithUnclosedVariable(value)) {
+    if (!stringEndsWithUnclosedVariable(draft)) {
       setSuggestion('')
       return
     }
 
-    const lastUnfinishedVariable = getLastUnfinishedVariable(value)
+    const lastUnfinishedVariable = getLastUnfinishedVariable(draft)
     const suggestion = getCompletion(lastUnfinishedVariable, paths)
 
     if (!suggestion) {
@@ -91,7 +100,7 @@ export function VariableStringInput ({
     }
 
     setSuggestion(suggestion.substring(lastUnfinishedVariable.length))
-  }, [value, paths])
+  }, [draft, paths])
 
   function handleScroll (e) {
     if (suggestionRef.current) {
@@ -100,29 +109,40 @@ export function VariableStringInput ({
   }
 
   function handleKeyDown (e) {
-    onKeyDown(e)
-    if (e.defaultPrevented) return
+    handleExpressionKeyDown(e)
+
+    if (e.defaultPrevented) {
+      return
+    }
+
     if (!suggestion) {
       return
     }
+
     if (e.key === 'ArrowRight' || e.key === 'Tab') {
       e.preventDefault()
-      onChange(value += suggestion)
+      handleChange(draft + suggestion)
     }
+  }
+
+  function handleBlur (e) {
+    commit()
+    onBlur(e)
   }
 
   return (
     <div className={`VariableStringInput ${data['ui.glyph'] && 'VariableStringInput--glyph'}`}>
-      <div ref={suggestionRef} className='VariableStringInput-suggestion'>{value}{suggestion}</div>
+      <div ref={suggestionRef} className='VariableStringInput-suggestion'>{draft}{suggestion}</div>
       <StringInput
         htmlFor={htmlFor}
-        value={value}
+        value={draft}
         data={data}
-        onChange={newValue => onChange(newValue)}
-        onKeyDown={e => handleKeyDown(e)}
-        onBlur={onBlur}
-        invalid={invalid}
-        onScroll={e => handleScroll(e)}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onBlur={handleBlur}
+        invalid={invalid || !!error}
+        validationMessage={error}
+        onScroll={handleScroll}
         large={large}
       />
     </div>

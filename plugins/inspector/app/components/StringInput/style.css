@@ -24,6 +24,10 @@ input.StringInput--glyph {
   padding-left: 1.75em;
 }
 
+.StringInput[aria-invalid='true'] {
+  outline: 1px solid var(--color-error, #e06c75);
+}
+
 .StringInput--large {
   font-size: 1.1em;
 }

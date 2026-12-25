@@ -1,33 +1,22 @@
 import React from 'react'
 
-import { evaluateInput } from './expression'
-import './style.css'
+import { evaluateInput } from '../utils/expression'
 
 /**
- * Wrap a text input with expression editing
- * and commit handling
- * 
+ * This hook is used in input components to
+ * support evaluating mathematical expressions
+ *
  * @param {{
- *  component: React.ElementType,
  *  value?: any,
  *  data?: {
  *    'ui.expressionByDefault'?: boolean,
  *    'ui.unit'?: string
  *  },
  *  onChange: (value: string) => void,
- *  multiline?: boolean,
- *  [key: string]: any
- * }} props
- * @returns { React.ReactElement }
+ *  multiline?: boolean
+ * }} options
  */
-export function ExpressionInput ({
-  component: Component,
-  value,
-  data = {},
-  onChange,
-  multiline = false,
-  ...props
-}) {
+export function useExpressionInput ({ value, data = {}, onChange, multiline = false }) {
   const [draft, setDraft] = React.useState(value ?? '')
   const [error, setError] = React.useState('')
 
@@ -35,7 +24,10 @@ export function ExpressionInput ({
   const dirtyRef = React.useRef(false)
   const lastEmittedRef = React.useRef(value)
 
-  /* Keep external changes in sync without overwriting an uncommitted draft */
+  /*
+  Keep external changes in sync without
+  overwriting an uncommitted draft
+  */
   React.useEffect(() => {
     if (value === lastEmittedRef.current || dirtyRef.current) {
       return
@@ -116,20 +108,5 @@ export function ExpressionInput ({
     }
   }
 
-  return (
-    <div className='ExpressionInput'>
-      <Component
-        {...props}
-        data={data}
-        value={draft}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onBlur={commit}
-        invalid={!!error}
-      />
-      {
-        error && <div className='ExpressionInput-error' role='alert'>{error}</div>
-      }
-    </div>
-  )
+  return { draft, error, handleChange, handleKeyDown, commit }
 }
