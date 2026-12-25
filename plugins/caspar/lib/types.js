@@ -242,7 +242,12 @@ function init (htmlPath) {
   })
 
   bridge.types.registerType({
-    id: 'bridge.caspar.load',
+    id: 'bridge.caspar.loadFg',
+    inherits: 'bridge.caspar.media'
+  })
+
+  bridge.types.registerType({
+    id: 'bridge.caspar.loadBg',
     name: 'Load',
     category: 'Caspar',
     inherits: 'bridge.caspar.media',
@@ -255,6 +260,16 @@ function init (htmlPath) {
         type: 'boolean',
         default: false,
         'ui.group': 'Timing'
+      }
+    }
+  })
+
+  bridge.types.registerType({
+    id: 'bridge.caspar.load',
+    inherits: 'bridge.caspar.loadBg',
+    properties: {
+      name: {
+        default: 'Load'
       }
     }
   })

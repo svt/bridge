@@ -395,9 +395,9 @@ class Items {
     const delay = parseInt(clone?.data?.delay)
 
     if (!opts.immediate && delay && !Number.isNaN(delay)) {
-      this.#props.Commands.executeCommand('items.scheduleItem', clone, delay)
+      return this.#props.Commands.executeCommand('items.scheduleItem', clone, delay)
     } else {
-      this.#props.Commands.executeCommand('items.playItem', clone, opts)
+      return this.#props.Commands.executeCommand('items.playItem', clone, opts)
     }
   }
 

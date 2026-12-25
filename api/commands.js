@@ -16,17 +16,20 @@ const InvalidArgumentError = require('./error/InvalidArgumentError')
  *
  * @typedef {{
  *  call: (...any) => Promise.<any> | void,
- *  returns: Boolean
+ *  returns: Boolean,
+ *  withContext: Boolean
  * }} HandlerTouple
  *
  * @param { (...any) => Promise.<any> | void } fn
  * @param { Boolean } returns
+ * @param { Boolean } withContext
  * @returns {{ HandlerTouple }}
  */
-function handlerFactory (fn, returns) {
+function handlerFactory (fn, returns, withContext = false) {
   return {
     call: fn,
-    returns
+    returns,
+    withContext
   }
 }
 
@@ -57,13 +60,14 @@ class Commands {
       if (!handler) return
 
       const args = message.args || []
+      const context = handler.withContext ? (args.pop() || {}) : undefined
 
       if (!handler.returns) {
-        handler.call(...args)
+        handler.call(...(handler.withContext ? [context, ...args] : args))
       } else {
         const transaction = args.shift()
         try {
-          const res = await handler.call(...args)
+          const res = await handler.call(...(handler.withContext ? [context, ...args] : args))
           this.executeRawCommand(transaction, res)
         } catch (err) {
           this.executeRawCommand(transaction, undefined, {
@@ -142,7 +146,8 @@ class Commands {
    * @param { Boolean | {
    *  description?: String,
    *  args?: Object,
-   *  exposed?: Boolean
+  *  exposed?: Boolean,
+  *  withContext?: Boolean
    * } } returnsOrMetadata Either a boolean indicating whether or not
    *                       the handler returns a value (defaults to true),
    *                       or a metadata object, in which case 'returns'
@@ -162,7 +167,7 @@ class Commands {
       returns = returnsOrMetadata
     }
 
-    this.#handlers.set(command, handlerFactory(handler, returns))
+    this.#handlers.set(command, handlerFactory(handler, returns, metadata?.withContext === true))
     this.#props.Transport.send({
       command: 'commands.registerCommand',
       args: metadata ? [command, metadata] : [command]

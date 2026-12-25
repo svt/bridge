@@ -53,6 +53,7 @@ Metadata describes a command to other consumers, such as the agent plugin, which
 | `description` | `string` | A short description of what the command does, defaults to an empty string |
 | `args` | `object` | A [JSON schema](https://json-schema.org) describing the array of positional arguments, see the example below |
 | `exposed` | `boolean` | Whether the command is listed by `commands.listCommands`, defaults to `false` |
+| `withContext` | `boolean` | Pass server-provided caller context as the handler's first argument, defaults to `false` |
 
 Commands are not exposed unless `exposed` is explicitly set to `true`.
 
@@ -77,9 +78,20 @@ bridge.commands.registerCommand('my-plugin.addTarget', addTarget, {
     minItems: 1,
     maxItems: 1
   },
-  exposed: true
+  exposed: true,
+  withContext: false
 })
 ```
+
+With `withContext: true`, the handler receives a context object before its command arguments:
+
+```javascript
+bridge.commands.registerCommand('my-plugin.inspect', (context, value) => {
+  console.log(context.caller, value)
+}, { withContext: true })
+```
+
+The context contains the server-provided `caller` when available. Its `instanceId` identifies the socket or plugin worker, and its `type` identifies whether the caller is a client or plugin.
 
 ### `bridge.commands.executeCommand('commands.listCommands'): Promise<{ id, label, description, args }[]>`
 List all commands registered with `exposed: true`. Commands without metadata are never included.
