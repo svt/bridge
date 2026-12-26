@@ -42,6 +42,7 @@ export const ContextMenuItem = ({ text, children = [], onClick = () => {} }) => 
   }
 
   function handleMouseLeave () {
+    clearTimeout(timeoutRef.current)
     setHover(false)
     timeoutRef.current = setTimeout(() => {
       setDelayedHover(false)
@@ -55,8 +56,19 @@ export const ContextMenuItem = ({ text, children = [], onClick = () => {} }) => 
   }
 
   function handleFocus (e) {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current)
+    }
     setDelayedHover(true)
     setHover(true)
+  }
+
+  function handleBlur () {
+    clearTimeout(timeoutRef.current)
+    timeoutRef.current = setTimeout(() => {
+      setDelayedHover(false)
+      setHover(false)
+    }, 0)
   }
 
   const bounds = elRef.current?.getBoundingClientRect()
@@ -70,6 +82,7 @@ export const ContextMenuItem = ({ text, children = [], onClick = () => {} }) => 
       onClick={() => onClick()}
       onKeyDown={e => handleKeyDown(e)}
       onFocus={e => handleFocus(e)}
+      onBlur={() => handleBlur()}
       tabIndex={0}
     >
       <div className='ContextMenuItem-text'>
