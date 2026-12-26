@@ -420,7 +420,10 @@ export function Form () {
             <div className='Form-input'>
               <div className='Form-inputHeader'>
                 <label className='Form-inputLabel'>Name</label>
-                <VariableHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(`) }}/>
+                <div className='Form-inputSpecialActions'>
+                  <ExpressionHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(1+2)`) }}/>
+                  <VariableHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(`) }} />
+                </div>
               </div>
               <VariableStringInput key={JSON.stringify(store.selection)} variableContext={variableContext} value={getValue('name')} onChange={value => handleDataChange('name', value)} large />
             </div>
