@@ -1,0 +1,12 @@
+.ExpressionHint {
+  border-radius: 7px;
+  box-sizing: border-box;
+}
+
+.ExpressionHint:hover {
+  background: var(--base-color--shade1);
+}
+
+.ExpressionHint svg {
+  transform: scale(0.8);
+}

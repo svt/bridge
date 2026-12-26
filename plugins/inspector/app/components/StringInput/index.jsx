@@ -13,7 +13,10 @@ export function StringInput ({
   data = {},
   onChange = () => {},
   onKeyDown = () => {},
+  onBlur = () => {},
   onScroll = () => {},
+  invalid = false,
+  validationMessage = '',
   large
 }) {
   return (
@@ -24,7 +27,11 @@ export function StringInput ({
       value={value || ''}
       onChange={e => onChange(e.target.value)}
       onKeyDown={e => onKeyDown(e)}
+      onBlur={onBlur}
       onScroll={e => onScroll(e)}
+      aria-invalid={invalid}
+      aria-description={validationMessage || undefined}
+      title={validationMessage || undefined}
     />
   )
 }

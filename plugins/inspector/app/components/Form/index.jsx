@@ -40,12 +40,15 @@ import { Notification } from '../../../../../app/components/Notification'
 import { TextInput } from '../TextInput'
 import { ColorInput } from '../ColorInput'
 import { SelectInput } from '../SelectInput'
-import { SegmentedInput } from '../SegmentedInput'
 import { BooleanInput } from '../BooleanInput'
-import { VariableHint } from '../VariableHint'
 import { TimecodeInput } from '../TimecodeInput'
+import { SegmentedInput } from '../SegmentedInput'
 import { VariableStringInput } from '../VariableStringInput'
 import { InspectorShortcutInput } from '../InspectorShortcutInput'
+
+import { VariableHint } from '../VariableHint'
+import { ExpressionHint } from '../ExpressionHint'
+
 import { Glyph } from '../Glyph'
 
 const PLUGIN_NAME = pkg.name
@@ -118,7 +121,15 @@ function getCommonProperties (types = []) {
       if (
         type.properties[key]?.name === properties[key]?.name &&
         type.properties[key]?.type === properties[key]?.type
-      ) continue
+      ) {
+        if (
+          !!type.properties[key]['ui.expressionByDefault'] !== !!properties[key]['ui.expressionByDefault'] ||
+          type.properties[key]['ui.unit'] !== properties[key]['ui.unit']
+        ) {
+          properties[key] = { ...properties[key], 'ui.expressionByDefault': false, 'ui.unit': undefined }
+        }
+        continue
+      }
       delete properties[key]
     }
   }
@@ -320,6 +331,11 @@ export function Form () {
 
     const Component = CONTROL_COMPONENTS[property['ui.control']] || INPUT_DEFAULTS[property.type]
 
+    function handleExpressionHintClick () {
+      const currentVal = getValue(property.key)
+      handleDataChange(property.key, `${currentVal || ''}$(1+2)`)
+    }
+
     function handleVariableHintClick () {
       const currentVal = getValue(property.key)
       handleDataChange(property.key, `${currentVal || ''}$(`)
@@ -329,10 +345,16 @@ export function Form () {
       <div key={id} className='Form-input' style={{ width: property['ui.width'] || '100%' }}>
         <div className='Form-inputHeader'>
           <label id={id} className='Form-inputLabel'>{property.name}</label>
-          {
-            property.allowsVariables &&
-            <VariableHint onClick={() => handleVariableHintClick()} />
-          }
+          <div className='Form-inputSpecialActions'>
+            {
+              !property['ui.uri'] && (Component === TextInput || Component === VariableStringInput) &&
+              <ExpressionHint onClick={() => handleExpressionHintClick()} />
+            }
+            {
+              property.allowsVariables &&
+              <VariableHint onClick={() => handleVariableHintClick()} />
+            }
+          </div>
         </div>
         {
           property['ui.uri']
@@ -348,6 +370,7 @@ export function Form () {
                   property['ui.glyph'] && <Glyph char={property['ui.glyph']} />
                 }
                 <Component
+                  key={JSON.stringify(store.selection)}
                   htmlFor={id}
                   data={property}
                   value={getValue(property.key)}
@@ -397,15 +420,18 @@ export function Form () {
             <div className='Form-input'>
               <div className='Form-inputHeader'>
                 <label className='Form-inputLabel'>Name</label>
-                <VariableHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(`) }}/>
+                <div className='Form-inputSpecialActions'>
+                  <ExpressionHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(1+2)`) }}/>
+                  <VariableHint onClick={() => { handleDataChange('name', `${getValue('name') || ''}$(`) }} />
+                </div>
               </div>
-              <VariableStringInput variableContext={variableContext} value={getValue('name')} onChange={value => handleDataChange('name', value)} large />
+              <VariableStringInput key={JSON.stringify(store.selection)} variableContext={variableContext} value={getValue('name')} onChange={value => handleDataChange('name', value)} large />
             </div>
           </div>
           <div className='Form-row'>
             <div className='Form-input'>
               <label className='Form-inputLabel'>Notes</label>
-              <TextInput value={getValue('notes')} onChange={value => handleDataChange('notes', value)} />
+              <TextInput key={JSON.stringify(store.selection)} value={getValue('notes')} onChange={value => handleDataChange('notes', value)} />
             </div>
           </div>
           <div className='Form-row'>

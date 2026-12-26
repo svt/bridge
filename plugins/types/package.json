@@ -47,6 +47,7 @@
             "allowsVariables": true,
             "ui.group": "Timing",
             "ui.unit": "ms",
+            "ui.expressionByDefault": true,
             "ui.glyph": ""
           }
         }
@@ -60,6 +61,7 @@
             "type": "string",
             "ui.group": "Timing",
             "ui.unit": "ms",
+            "ui.expressionByDefault": true,
             "ui.glyph": ""
           }
         }
@@ -82,6 +84,7 @@
             "default": "0",
             "ui.group": "Timing",
             "ui.unit": "ms",
+            "ui.expressionByDefault": true,
             "ui.dependsOn": [
               "duration"
             ],
@@ -93,6 +96,7 @@
             "allowsVariables": true,
             "ui.group": "Timing",
             "ui.unit": "ms",
+            "ui.expressionByDefault": true,
             "ui.dependsOn": [
               "duration"
             ],

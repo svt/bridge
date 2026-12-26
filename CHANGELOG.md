@@ -20,12 +20,15 @@
 - The agent can now modify layouts
 - A secrets api
 - A shortcut for loading caspar media in the foreground, defaulting to using 'F3'
+- Add support for expressions in time inputs
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
 - Redesigned the play and stop buttons
 ### Fixed
 - An issue where tab names could overflow
+- An issue where duplicated tabs would get ids of an invalid type
+- An issue where context menu items got stuck in a hover state when selected with tab
 
 ## 1.0.3
 ### Added
