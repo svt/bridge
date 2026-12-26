@@ -27,6 +27,7 @@
 - Redesigned the play and stop buttons
 ### Fixed
 - An issue where tab names could overflow
+- An issue where duplicated tabs would get ids of an invalid type
 
 ## 1.0.3
 ### Added
