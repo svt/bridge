@@ -40,12 +40,14 @@ import { Notification } from '../../../../../app/components/Notification'
 import { TextInput } from '../TextInput'
 import { ColorInput } from '../ColorInput'
 import { SelectInput } from '../SelectInput'
-import { SegmentedInput } from '../SegmentedInput'
 import { BooleanInput } from '../BooleanInput'
-import { VariableHint } from '../VariableHint'
 import { TimecodeInput } from '../TimecodeInput'
+import { SegmentedInput } from '../SegmentedInput'
 import { VariableStringInput } from '../VariableStringInput'
 import { InspectorShortcutInput } from '../InspectorShortcutInput'
+
+import { VariableHint } from '../VariableHint'
+import { ExpressionHint } from '../ExpressionHint'
 
 import { Glyph } from '../Glyph'
 
@@ -329,6 +331,11 @@ export function Form () {
 
     const Component = CONTROL_COMPONENTS[property['ui.control']] || INPUT_DEFAULTS[property.type]
 
+    function handleExpressionHintClick () {
+      const currentVal = getValue(property.key)
+      handleDataChange(property.key, `${currentVal || ''}$(1+2)`)
+    }
+
     function handleVariableHintClick () {
       const currentVal = getValue(property.key)
       handleDataChange(property.key, `${currentVal || ''}$(`)
@@ -338,10 +345,16 @@ export function Form () {
       <div key={id} className='Form-input' style={{ width: property['ui.width'] || '100%' }}>
         <div className='Form-inputHeader'>
           <label id={id} className='Form-inputLabel'>{property.name}</label>
-          {
-            property.allowsVariables &&
-            <VariableHint onClick={() => handleVariableHintClick()} />
-          }
+          <div className='Form-inputSpecialActions'>
+            {
+              !property['ui.uri'] && (Component === TextInput || Component === VariableStringInput) &&
+              <ExpressionHint onClick={() => handleExpressionHintClick()} />
+            }
+            {
+              property.allowsVariables &&
+              <VariableHint onClick={() => handleVariableHintClick()} />
+            }
+          </div>
         </div>
         {
           property['ui.uri']

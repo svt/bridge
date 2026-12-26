@@ -367,6 +367,8 @@ select option {
 
   white-space: nowrap;
 
+  pointer-events: none;
+
   transform: translate(0, 5px);
   z-index: 10;
 }

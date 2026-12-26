@@ -82,6 +82,10 @@
   align-items: end;
 }
 
+.Form-inputSpecialActions {
+  display: flex;
+}
+
 .Form-inputValue {
   position: relative;
   align-items: center;

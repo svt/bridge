@@ -103,6 +103,7 @@ function parseClock (input) {
 /**
  * Evaluate an inspector input when it is an expression,
  * preserving ordinary text and variable references
+ *
  * @param { any } value The input value
  * @param {{
  *  expressionByDefault?: boolean,
@@ -111,28 +112,46 @@ function parseClock (input) {
  * @returns { string }
  */
 export function evaluateInput (value, { expressionByDefault = false, unit } = {}) {
-  const input = String(value ?? '')
+  let input = String(value ?? '')
+  let evaluatedEmbedded = false
+  let position = 0
+
+  while (position < input.length) {
+    const start = input.indexOf('$(', position)
+    if (start === -1) break
+
+    let depth = 1
+    let end = start + 2
+    while (end < input.length && depth > 0) {
+      if (input[end] === '(') depth++
+      if (input[end] === ')') depth--
+      end++
+    }
+    if (depth !== 0) break
+
+    const expression = input.slice(start + 2, end - 1).trim()
+    const arithmetic = unit === 'ms' ? expression.replace(/ms|s|m|h/gi, '') : expression
+    if (arithmetic && /^[\d\s.+*/():-]+$/.test(arithmetic)) {
+      const result = evaluateInput(expression, { expressionByDefault: true, unit })
+      input = input.slice(0, start) + result + input.slice(end)
+      position = start + result.length
+      evaluatedEmbedded = true
+    } else {
+      position = end
+    }
+  }
+
   const trimmed = input.trim()
 
   if (!trimmed) {
     return input
   }
 
-  if (trimmed.startsWith('==')) {
-    return input.replace('==', '=')
-  }
-
-  const prefixed = trimmed.startsWith('=')
-
-  if (!prefixed && !expressionByDefault) {
+  if (evaluatedEmbedded || !expressionByDefault || trimmed.startsWith('=') || trimmed.includes('$(')) {
     return input
   }
 
-  if (!prefixed && trimmed.includes('$(')) {
-    return input
-  }
-
-  let expression = prefixed ? trimmed.slice(1).trim() : trimmed
+  let expression = trimmed
 
   if (!expression || expression.length > 512) {
     throw new Error('Invalid expression')

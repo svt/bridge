@@ -51,7 +51,7 @@ export function useExpressionInput ({ value, data = {}, onChange, multiline = fa
     setError('')
     dirtyRef.current = true
 
-    if (!data['ui.expressionByDefault'] && !next.trimStart().startsWith('=')) {
+    if (!data['ui.expressionByDefault'] && !/\$\(\s*[\d.+\-(/]/.test(next)) {
       lastEmittedRef.current = next
       dirtyRef.current = false
       onChange(next)

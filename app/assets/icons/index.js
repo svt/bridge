@@ -26,6 +26,7 @@ import inspector from './inspector.svg'
 import arrowLeft from './arrow-left.svg'
 import arrowRight from './arrow-right.svg'
 import editDetail from './edit-detail.svg'
+import expression from './expression.svg'
 import placeholder from './placeholder.svg'
 import preferences from './preferences.svg'
 import stayOnTopOn from './stay-on-top-on.svg'
@@ -65,6 +66,7 @@ export default {
   arrowLeft,
   arrowRight,
   editDetail,
+  expression,
   placeholder,
   preferences,
   stayOnTopOn,

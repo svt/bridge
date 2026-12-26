@@ -16,11 +16,25 @@ describe('evaluateInput', () => {
     expect(evaluateInput(input, { expressionByDefault: true, unit: 'ms' })).toBe(expected)
   })
 
-  test('requires a prefix outside opted-in fields', () => {
+  test('evaluates bare expressions only in opted-in fields', () => {
     expect(evaluateInput('2 * 3')).toBe('2 * 3')
-    expect(evaluateInput('=2 * 3')).toBe('6')
-    expect(evaluateInput('==2 * 3')).toBe('=2 * 3')
-    expect(evaluateInput('=0.00000000000000001')).toBe('1e-17')
+    expect(evaluateInput('2 * 3', { expressionByDefault: true })).toBe('6')
+    expect(evaluateInput('0.00000000000000001', { expressionByDefault: true })).toBe('1e-17')
+  })
+
+  test('treats leading equals signs as literal text', () => {
+    expect(evaluateInput('=2 * 3')).toBe('=2 * 3')
+    expect(evaluateInput('==2 * 3')).toBe('==2 * 3')
+    expect(evaluateInput('=2 * 3', { expressionByDefault: true })).toBe('=2 * 3')
+    expect(evaluateInput('==$(2+5)')).toBe('==7')
+  })
+
+  test('evaluates embedded arithmetic while preserving variable references', () => {
+    expect(evaluateInput('This is some text $(2+5)')).toBe('This is some text 7')
+    expect(evaluateInput('$(2 * (3 + 4)) and $(10 / 2)')).toBe('14 and 5')
+    expect(evaluateInput('$(name) $(2+5)')).toBe('$(name) 7')
+    expect(evaluateInput('$(1m + 30s)', { unit: 'ms' })).toBe('90000')
+    expect(evaluateInput('==$(2+5)')).toBe('==7')
   })
 
   test('preserves empty values and variable references', () => {
@@ -31,7 +45,7 @@ describe('evaluateInput', () => {
     expect(evaluateInput('prefix $(my variable)')).toBe('prefix $(my variable)')
   })
 
-  test.each(['1 +', '1 / 0', '1:60', '1:60:00', '=2 * $(duration)', 'process.exit()', 'x.y', '1 ** 2', '1s + 1kg'])('rejects invalid expressions: %s', input => {
+  test.each(['1 +', '1 / 0', '1:60', '1:60:00', 'process.exit()', 'x.y', '1 ** 2', '1s + 1kg'])('rejects invalid expressions: %s', input => {
     expect(() => evaluateInput(input, { expressionByDefault: true, unit: 'ms' })).toThrow()
   })
 })

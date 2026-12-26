@@ -31,6 +31,43 @@ describe('useExpressionInput', () => {
     expect(onChange).toHaveBeenCalledWith('hello')
   })
 
+  test.each(['=2 * 3', '==2 * 3'])('applies %s as ordinary text', value => {
+    const onChange = jest.fn()
+    const input = useExpressionInput({ value: '', onChange })
+
+    input.handleChange(value)
+    input.commit()
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(value)
+  })
+
+  test('commits embedded arithmetic without delaying named variables', () => {
+    const onChange = jest.fn()
+    const input = useExpressionInput({ value: '', onChange })
+
+    input.handleChange('$(name)')
+    expect(onChange).toHaveBeenCalledWith('$(name)')
+    onChange.mockClear()
+
+    input.handleChange('Total: $(2+5)')
+    expect(onChange).not.toHaveBeenCalled()
+    input.commit()
+
+    expect(onChange).toHaveBeenCalledWith('Total: 7')
+  })
+
+  test('retains invalid embedded arithmetic for correction', () => {
+    const onChange = jest.fn()
+    const input = useExpressionInput({ value: 'original', onChange })
+
+    input.handleChange('Total: $(1 +)')
+    input.commit()
+
+    expect(onChange).not.toHaveBeenCalled()
+    expect(stateSetters[1]).toHaveBeenLastCalledWith('Invalid expression')
+  })
+
   test('commits duration expressions as milliseconds', () => {
     const onChange = jest.fn()
     const data = { 'ui.expressionByDefault': true, 'ui.unit': 'ms' }
@@ -46,9 +83,9 @@ describe('useExpressionInput', () => {
 
   test('retains invalid drafts without applying them', () => {
     const onChange = jest.fn()
-    const input = useExpressionInput({ value: 'original', onChange })
+    const input = useExpressionInput({ value: 'original', data: { 'ui.expressionByDefault': true }, onChange })
 
-    input.handleChange('=1 +')
+    input.handleChange('1 +')
     input.commit()
 
     expect(onChange).not.toHaveBeenCalled()
@@ -71,7 +108,7 @@ describe('useExpressionInput', () => {
     const input = useExpressionInput({ value: 'original', onChange, multiline: true })
     const event = { key: 'Escape', preventDefault: jest.fn() }
 
-    input.handleChange('=2 * 3')
+    input.handleChange('$(2 * 3)')
     input.handleKeyDown(event)
     input.commit()
 
@@ -86,7 +123,7 @@ describe('useExpressionInput', () => {
     const plainEnter = { key: 'Enter', preventDefault: jest.fn() }
     const shortcut = { key: 'Enter', ctrlKey: true, preventDefault: jest.fn() }
 
-    input.handleChange('=2 * 3')
+    input.handleChange('$(2 * 3)')
     input.handleKeyDown(plainEnter)
     expect(plainEnter.preventDefault).not.toHaveBeenCalled()
     expect(onChange).not.toHaveBeenCalled()
