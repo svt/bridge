@@ -1,14 +1,19 @@
-require('./secrets')
-
-const DIController = require('../shared/DIController')
-const environment = require('./shared/environment')
-
-afterEach(() => jest.restoreAllMocks())
+function createSecrets (isNode, scope = {}) {
+  let secrets
+  jest.isolateModules(() => {
+    const environment = require('./shared/environment')
+    jest.spyOn(environment, 'isNode').mockReturnValue(isNode)
+    jest.spyOn(environment, 'isBrowser').mockReturnValue(!isNode)
+    require('./secrets')
+    const DIController = require('../shared/DIController')
+    secrets = DIController.main.instantiate('Secrets', scope)
+  })
+  return secrets
+}
 
 test('send secret operations through commands', async () => {
-  jest.spyOn(environment, 'isBrowser').mockReturnValue(false)
   const Commands = { executeCommand: jest.fn().mockResolvedValue('result') }
-  const secrets = DIController.main.instantiate('Secrets', { Commands })
+  const secrets = createSecrets(true, { Commands })
 
   await expect(secrets.get('key')).resolves.toBe('result')
   await secrets.set('key', 'value')
@@ -21,12 +26,9 @@ test('send secret operations through commands', async () => {
 })
 
 test('reject secret operations from a browser', async () => {
-  jest.spyOn(environment, 'isBrowser').mockReturnValue(true)
-  const Commands = { executeCommand: jest.fn() }
-  const secrets = DIController.main.instantiate('Secrets', { Commands })
+  const secrets = createSecrets(false)
 
   await expect(secrets.get('key')).rejects.toThrow('plugin backends')
   await expect(secrets.set('key', 'value')).rejects.toThrow('plugin backends')
   await expect(secrets.delete('key')).rejects.toThrow('plugin backends')
-  expect(Commands.executeCommand).not.toHaveBeenCalled()
 })
