@@ -76,15 +76,7 @@ export const Workspace = () => {
     <>
       <Onboarding />
       <Header title={getFileNameFromPath(shared._filePath)} features={['title', 'stayOnTop', 'reload', 'palette', 'editLayout', 'preferences']} />
-      {
-        /*
-        Render the message container unless
-        the 'hide messages' setting is set
-        to true
-        */
-        !shared?._userDefaults?.hideMessages &&
-        <MessageContainer />
-      }
+      <MessageContainer hideMessages={!!shared?._userDefaults?.hideMessages} />
       {
         /*
         Loop through the components from the store

@@ -18,6 +18,7 @@ export function CommandModal () {
   const [args, setArgs] = React.useState([])
   const [error, setError] = React.useState()
   const [result, setResult] = React.useState()
+  const [completed, setCompleted] = React.useState(false)
   const [running, setRunning] = React.useState(false)
 
   React.useEffect(() => {
@@ -28,6 +29,7 @@ export function CommandModal () {
       setArgs([])
       setError(undefined)
       setResult(undefined)
+      setCompleted(false)
       setOpen(true)
     }
 
@@ -61,17 +63,19 @@ export function CommandModal () {
 
     setRunning(true)
     setError(undefined)
+    let bridge
     try {
-      const bridge = await api.load()
+      bridge = await api.load()
       const res = await bridge.commands.executeCommand(command.id, ...values)
-      bridge.messages.createSuccessMessage({ text: `${command.id}: Done` })
-      if (res === undefined) {
+      setResult(res)
+      setCompleted(true)
+    } catch (err) {
+      if (bridge) {
+        bridge.messages.createWarningMessage({ text: `${command.id}: ${err.message}`, local: true, force: true })
         setOpen(false)
       } else {
-        setResult(res)
+        setError(err.message)
       }
-    } catch (err) {
-      setError(err.message)
     } finally {
       setRunning(false)
     }
@@ -84,8 +88,8 @@ export function CommandModal () {
           <h3 className='SchemaForm-title'>Run command: {command?.label || command?.id}</h3>
           { command?.description && <p className='SchemaForm-hint'>{command.description}</p> }
           {
-            result !== undefined
-              ? <pre className='SchemaForm-result'>{JSON.stringify(result, null, 2)}</pre>
+            completed
+              ? <pre className='SchemaForm-result'>{result === undefined ? 'Done' : JSON.stringify(result, null, 2)}</pre>
               : schemas.map((schema, i) => (
                 <Field
                   key={i}
@@ -105,11 +109,15 @@ export function CommandModal () {
         </div>
         <footer className='SchemaForm-actions'>
           <button type='button' className='Button Button--ghost' onClick={() => setOpen(false)}>
-            { result !== undefined ? 'Close' : 'Cancel' }
+            { completed ? 'Close' : 'Cancel' }
           </button>
           {
-            result === undefined &&
-              <button type='submit' className='Button Button--accent' disabled={running}>Run</button>
+            !completed &&
+            (
+              <button type='submit' className='Button Button--accent' disabled={running}>
+                Run
+              </button>
+            )
           }
         </footer>
       </form>

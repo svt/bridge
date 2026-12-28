@@ -43,6 +43,7 @@
     "bufferutil": "^4.0.7",
     "express": "^4.19.2",
     "fast-equals": "^5.3.3",
+    "file-stream-rotator": "^1.0.0",
     "hotkeys-js": "^4.0.1",
     "jose": "^6.0.13",
     "jszip": "^3.10.1",

@@ -3,6 +3,7 @@
   position: relative;
 
   width: 300px;
+  max-width: calc(100vw - 20px);
   margin-top: 5px;
 
   background: var(--base-color--background2);
@@ -59,6 +60,10 @@
 
 .Message-body {
   margin-right: 10px;
+  min-width: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
 
 .Message-actions {

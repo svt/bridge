@@ -5,7 +5,7 @@ import './confirm.css'
 
 import * as modalStack from '../../utils/modals'
 
-export function PopupConfirm ({ children, open, confirmText = 'Confirm', abortText = 'Abort', onChange = () => {} }) {
+export function PopupConfirm ({ children, open, confirmText = 'Proceed', abortText = 'Cancel', onChange = () => {} }) {
   React.useEffect(() => {
     if (!open) {
       return
