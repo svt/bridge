@@ -20,23 +20,6 @@ async function listCommands () {
 
 async function run (command) {
   const bridge = await api.load()
-
-  /*
-  Commands without arguments run directly,
-  all others are completed in a form
-  */
-  if (!command.args?.prefixItems?.length) {
-    try {
-      const res = await bridge.commands.executeCommand(command.id)
-      bridge.messages.createSuccessMessage({
-        text: `${command.id}: ${res === undefined ? 'Done' : JSON.stringify(res)}`
-      })
-    } catch (err) {
-      bridge.messages.createWarningMessage({ text: `${command.id}: ${err.message}` })
-    }
-    return
-  }
-
   bridge.events.emitLocally(OPEN_EVENT, command)
 }
 

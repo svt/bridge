@@ -102,11 +102,6 @@ Execute a command
 ### `bridge.commands.removeCommand(id)`
 Unregister a command
 
-### Logging commands
-
-`logger.setLevel` accepts `debug`, `info`, `warn`, or `error` and saves the level in the `log-level` file under the application data directory. At startup, `LOG_LEVEL` overrides the saved value; subsequent changes apply until the next startup.
-
-`logger.openDirectory` opens the host's log directory in Electron. Both commands require the `api:logger.*` scope.
 
 ## Events
 Events are similar to commands however multiple handlers can listen for one event and they cannot return any data to the caller. 
