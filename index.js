@@ -4,6 +4,12 @@
 
 const platform = require('./lib/platform')
 
+const paths = require('./lib/paths')
+const logging = require('./lib/logging')
+
+logging.initialize(paths.logs)
+logging.configureLevel(paths.logLevel)
+
 /*
 Do required initialization
 */
