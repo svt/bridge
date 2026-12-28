@@ -18,9 +18,43 @@ async function listCommands () {
   return cache
 }
 
+/**
+ * Execute a command from the palette
+ * and handle its return value
+ * 
+ * @param { string } command 
+ * @returns 
+ */
 async function run (command) {
   const bridge = await api.load()
-  bridge.events.emitLocally(OPEN_EVENT, command)
+
+  /*
+  If the command requires arguments, emit an event to open a modal
+  rather than executing the command directly
+  */
+  if (command.args?.prefixItems?.length || (command.args?.minItems ?? 0) > 0) {
+    bridge.events.emitLocally(OPEN_EVENT, command)
+    return
+  }
+
+  try {
+    const result = await bridge.commands.executeCommand(command.id)
+    if (result == null) {
+      return
+    }
+
+    /*
+    Show the command's return value as
+    a notification if it's not null
+    */
+    bridge.messages.createSuccessMessage({
+      text: `${command.id}: ${result === undefined ? 'Done' : JSON.stringify(result)}`,
+      local: true,
+      force: true
+    })
+  } catch (err) {
+    bridge.messages.createWarningMessage({ text: `${command.id}: ${err.message}`, local: true, force: true })
+  }
 }
 
 function CommandRow ({ command }) {

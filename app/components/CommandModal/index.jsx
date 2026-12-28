@@ -63,14 +63,19 @@ export function CommandModal () {
 
     setRunning(true)
     setError(undefined)
+    let bridge
     try {
-      const bridge = await api.load()
+      bridge = await api.load()
       const res = await bridge.commands.executeCommand(command.id, ...values)
-      bridge.messages.createSuccessMessage({ text: `${command.id}: Done` })
       setResult(res)
       setCompleted(true)
     } catch (err) {
-      setError(err.message)
+      if (bridge) {
+        bridge.messages.createWarningMessage({ text: `${command.id}: ${err.message}`, local: true, force: true })
+        setOpen(false)
+      } else {
+        setError(err.message)
+      }
     } finally {
       setRunning(false)
     }
@@ -108,7 +113,11 @@ export function CommandModal () {
           </button>
           {
             !completed &&
-              <button type='submit' className='Button Button--accent' disabled={running}>Run</button>
+            (
+              <button type='submit' className='Button Button--accent' disabled={running}>
+                Run
+              </button>
+            )
           }
         </footer>
       </form>

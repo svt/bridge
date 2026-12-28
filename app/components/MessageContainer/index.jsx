@@ -32,11 +32,14 @@ const MESSAGE_TYPES = {
   }
 }
 
-export function MessageContainer () {
+export function MessageContainer ({ hideMessages = false }) {
   const [messages, setMessages] = React.useState([])
+  const hideMessagesRef = React.useRef(hideMessages)
+  hideMessagesRef.current = hideMessages
 
   React.useEffect(() => {
     function onMessage (message) {
+      if (hideMessagesRef.current && message.force !== true) return
       setMessages(messages => {
         const exists = messages.find(existingMessage => existingMessage.id === message.id)
         if (exists) {
@@ -75,6 +78,12 @@ export function MessageContainer () {
     }
   }, [])
 
+  React.useEffect(() => {
+    if (hideMessages) {
+      setMessages(messages => messages.filter(message => message.force === true))
+    }
+  }, [hideMessages])
+
   /**
    * Dismiss a message by removing
    * it from the component state
@@ -100,7 +109,7 @@ export function MessageContainer () {
           /*
           Filer out messages that are of an invalid type
           */
-          .filter(message => MESSAGE_TYPES[message.type])
+          .filter(message => MESSAGE_TYPES[message.type] && (!hideMessages || message.force === true))
           
           /*
           Never show more messages than

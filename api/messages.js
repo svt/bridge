@@ -6,7 +6,9 @@
  * @typedef {{
  *   text: String,
  *   ttl: Number | undefined,
- *   dismissable: Boolean | undefined
+ *   dismissable: Boolean | undefined,
+ *   local: Boolean | undefined,
+ *   force: Boolean | undefined
  * }} TextMessageSpec
  */
 
@@ -31,6 +33,14 @@ class Messages {
 
   #getMessageId () {
     return uuid.v4()
+  }
+
+  #emitMessage (spec) {
+    if (spec.local === true) {
+      this.#props.Events.emitLocally('message', spec)
+    } else {
+      this.#props.Events.emit('message', spec)
+    }
   }
 
   /**
@@ -69,7 +79,7 @@ class Messages {
       type: 'text',
       id: this.#getMessageId()
     })
-    this.#props.Events.emit('message', spec)
+    this.#emitMessage(spec)
   }
 
   /**
@@ -81,7 +91,7 @@ class Messages {
       type: 'success',
       id: this.#getMessageId()
     })
-    this.#props.Events.emit('message', spec)
+    this.#emitMessage(spec)
   }
 
   /**
@@ -93,7 +103,7 @@ class Messages {
       type: 'warning',
       id: this.#getMessageId()
     })
-    this.#props.Events.emit('message', spec)
+    this.#emitMessage(spec)
   }
 
   /**

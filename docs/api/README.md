@@ -646,6 +646,8 @@ const version = await bridge.system.getVersion()
 ## Messages  
 Status messages can be shown to notify the user of background activity. Use wisely and sparingly to avoid spamming the user.
 
+Text, success, and warning message specifications accept `local: true` to show a message only in the current client, and `force: true` to show it even when messages are hidden. Both default to `false`.
+
 ### `bridge.messages.createTextMessage(spec): void`
 Create a simple text message
 
