@@ -6,8 +6,8 @@
     ]
   },
   {
-    "title": "Hide messages",
-    "description": "Hide all status messages that are normally shown in the bottom right of the app",
+    "title": "Hide optional messages",
+    "description": "Hide optional status messages that are normally shown in the bottom right of the app",
     "inputs": [
       { "type": "boolean", "bind": "shared._userDefaults.hideMessages", "label": "Hide messages" }
     ]
@@ -27,6 +27,27 @@
     "description": "This setting requires a full restart",
     "inputs": [
       { "type": "boolean", "bind": "shared._userDefaults.httpBindToAll", "label": "Bind to 0.0.0.0" }
+    ]
+  },
+  {
+    "type": "divider"
+  },
+  {
+    "title": "Logs",
+    "inputs": [
+      {
+        "type": "button",
+        "label": "Application logs are stored as text files on the host",
+        "buttonText": "Open log directory",
+        "command": "logger.openDirectory"
+      },
+      {
+        "type": "button",
+        "buttonText": "Clear application logs",
+        "command": "logger.clearLogs",
+        "confirmTitle": "Clear all application logs?",
+        "confirmMessage": "This action is irreversible"
+      }
     ]
   }
 ]

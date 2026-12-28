@@ -55,3 +55,19 @@ test('validate a specification with ttl', () => {
   expect(messages.validateMessageSpec({ text: 'foo', ttl: -1 })).toMatchObject({ text: 'foo', ttl: messages.defaultMessageTtlMs })
   expect(messages.validateMessageSpec({ text: 'foo', ttl: 0 })).toMatchObject({ text: 'foo', ttl: 0 })
 })
+
+test.each([
+  ['createTextMessage', 'text'],
+  ['createSuccessMessage', 'success'],
+  ['createWarningMessage', 'warning']
+])('%s supports local forced messages without changing default delivery', (method, type) => {
+  const events = { emit: jest.fn(), emitLocally: jest.fn() }
+  const instance = DIController.main.instantiate('Messages', { Events: events })
+
+  instance[method]({ text: 'local', local: true, force: true })
+  expect(events.emitLocally).toHaveBeenCalledWith('message', expect.objectContaining({ text: 'local', type, force: true }))
+  expect(events.emit).not.toHaveBeenCalled()
+
+  instance[method]({ text: 'global' })
+  expect(events.emit).toHaveBeenCalledWith('message', expect.objectContaining({ text: 'global', type }))
+})
