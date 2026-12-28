@@ -31,6 +31,7 @@
 - An issue where tab names could overflow
 - An issue where duplicated tabs would get ids of an invalid type
 - An issue where context menu items got stuck in a hover state when selected with tab
+- An issue where events were not cleaned up after plugin contexts were removed
 
 ## 1.0.3
 ### Added
