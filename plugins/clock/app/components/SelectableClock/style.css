@@ -7,14 +7,32 @@
 }
 
 .SelectableClock-header {
+  display: flex;
   padding: 0 5px 0 5px;
   box-sizing: border-box;
+  gap: 5px;
 }
 
-.SelectableClock-header select {
+.SelectableClock-clockSelector {
   width: 100%;
+  flex-shrink: 1;
 }
 
 .SelectableClock-body {
   height: 100%;
+}
+
+.SelectableClock-actions {
+  display: flex;
+  margin-bottom: 10px;
+
+  justify-content: center;
+}
+
+.SelectableClock-createTriggerButton {
+  display: flex;
+  background: none;
+  padding: 0.2em 0.75em 0.2em 0.2em;
+  
+  align-items: center;
 }
