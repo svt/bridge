@@ -151,7 +151,8 @@ async function registerClockForInput (inputId, label) {
   }
 
   const clockId = await bridge.time.registerClock({
-    label
+    label,
+    supportsTimecodeTriggers: true
   })
 
   bridge.state.apply(`plugins.${manifest.name}.clocks`, {
@@ -168,6 +169,34 @@ function getClockIdForInput (inputId) {
 function getClockIdForInputLocal (inputId) {
   const localState = bridge.state.getLocalState()
   return localState?.plugins?.[manifest.name]?.clocks?.[inputId]
+}
+
+async function getInputIdForClock (clockId) {
+  const clocks = await bridge.state.get(`plugins.${manifest.name}.clocks`)
+  return Object.entries(clocks || {}).find(([, id]) => id === clockId)?.[0]
+}
+
+/**
+ * Create a timecode trigger item
+ * for the input that feeds a clock
+ *
+ * @param { string } clockId
+ * @param { any } frame A full or partial timecode frame
+ * @returns { Promise.<string | undefined> } The id of the created item
+ */
+async function createTriggerForClock (clockId, frame) {
+  const inputId = await getInputIdForClock(clockId)
+  const smpte = TimecodeFrame.fromPartial(frame)?.smpte
+  if (!inputId || !smpte) {
+    return
+  }
+
+  return bridge.items.createItem(TIMECODE_TRIGGER_TYPE, {
+    timecode: {
+      input: inputId,
+      smpte
+    }
+  })
 }
 
 async function removeClock (inputId, clockId) {
@@ -395,6 +424,8 @@ bootstrap its contributions
 */
 exports.activate = async () => {
   logger.debug('Activating timecode plugin')
+
+  bridge.commands.registerCommand('timecode.createTriggerForClock', createTriggerForClock)
 
   /*
   Update the list of available audio devices

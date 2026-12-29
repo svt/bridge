@@ -23,6 +23,7 @@
 - Add support for expressions in time inputs
 - Logs are now written to files on disk
 - Utility commands for logging
+- Allow timecode to be captured to triggers through the time widget
 ### Changed
 - Updated dependencies
 - Updated to Electron 45

@@ -80,11 +80,19 @@ button {
 .Button--utility {
   border: none;
   background: none;
-  border-radius: 5px;
+  border-radius: 8px;
+
+  color: inherit;
+  font-family: var(--base-fontFamily--primary);
 }
 
 .Button--utility:hover {
   background: var(--base-color--shade1);
+}
+
+.Button--utility:disabled {
+  opacity: 0.3;
+  pointer-events: none;
 }
 
 .Button,
@@ -300,10 +308,10 @@ select {
   font-size: 1em;
   font-family: var(--base-fontFamily--primary);
 
-  border: 1px solid var(--base-color--shade1);
   border-radius: 8px;
+  border: 1px solid transparent;
   
-  background: url('./assets/icons/arrow-down.svg') no-repeat right 10px center var(--base-color--shade3);
+  background: url('./assets/icons/arrow-down.svg') no-repeat right 10px center var(--base-color--shade-7pct);
 
   -webkit-appearance: none;
   appearance: none;
@@ -315,7 +323,17 @@ select {
   text-overflow: ellipsis;
 }
 
+select:hover {
+  box-shadow: inset 0 0 0 1px var(--base-color--shade1);
+  background: url('./assets/icons/arrow-down.svg') no-repeat right 10px center var(--base-color--shade3);
+}
+
 .u-theme--light select {
+  background: url('./assets/icons/arrow-down-dark.svg') no-repeat right 10px center var(--base-color--shade-7pct);
+}
+
+.u-theme--light select:hover {
+  box-shadow: inset 0 0 0 1px var(--base-color--shade1);
   background: url('./assets/icons/arrow-down-dark.svg') no-repeat right 10px center var(--base-color--shade3);
 }
 
@@ -324,11 +342,13 @@ select {
 }
 
 select:focus {
-  background: url('./assets/icons/arrow-down.svg') no-repeat right 10px center var(--base-color--background1);
+  box-shadow: inset 0 0 0 1px var(--base-color--shade1);
+  background: url('./assets/icons/arrow-down.svg') no-repeat right 10px center var(--base-color--shade-7pct);
 }
 
 .u-theme--light select:focus {
-  background: url('./assets/icons/arrow-down-dark.svg') no-repeat right 10px center var(--base-color--background1);
+  box-shadow: inset 0 0 0 1px var(--base-color--shade1);
+  background: url('./assets/icons/arrow-down-dark.svg') no-repeat right 10px center var(--base-color--shade-7pct);
 }
 
 select option {
