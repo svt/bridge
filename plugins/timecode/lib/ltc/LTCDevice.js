@@ -21,8 +21,6 @@ const DEFAULT_SAMPLE_RATE_HZ = 48000
 class LTCDevice extends TimecodeDevice {
   #audioContext
 
-  #lastFrameRecvTc
-
   #processor
   #source
 
@@ -105,17 +103,6 @@ class LTCDevice extends TimecodeDevice {
       if (!e?.data?.buffer?.buffer) {
         return
       }
-
-      /*
-      Throw away frames that arrive
-      late due to async processing
-      */
-      if (this.#lastFrameRecvTc && this.#lastFrameRecvTc > e?.data?.tc) {
-        logger.debug('Received outdated frame')
-        return
-      }
-
-      this.#lastFrameRecvTc = e?.data?.tc
 
       const buf = Buffer.from(e?.data?.buffer?.buffer)
       this.#decodeAudioData(buf)
