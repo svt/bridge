@@ -108,6 +108,7 @@ export function RundownListItem ({
       {
         type: 'item',
         label: 'Copy',
+        shortcut: 'copy',
         onClick: () => handleCopy()
       },
       {
@@ -120,6 +121,7 @@ export function RundownListItem ({
       {
         type: 'item',
         label: 'Paste',
+        shortcut: 'paste',
         onClick: () => handlePaste()
       },
       { type: 'divider' },
@@ -146,23 +148,27 @@ export function RundownListItem ({
       {
         type: 'item',
         label: item?.data?.disabled ? 'Enable' : 'Disable',
+        shortcut: 'toggleDisable',
         onClick: () => selection.disableSelection(!item?.data?.disabled)
       },
       { type: 'divider' },
       {
         type: 'item',
         label: 'Play',
+        shortcut: 'bridge.rundown.play',
         onClick: () => playSelectedItems()
       },
       {
         type: 'item',
         label: 'Stop',
+        shortcut: 'bridge.rundown.stop',
         onClick: () => stopSelectedItems()
       },
       { type: 'divider' },
       {
         type: 'item',
         label: 'Remove',
+        shortcut: 'deleteWithBackspace',
         onClick: () => handleDelete()
       },
       ...(

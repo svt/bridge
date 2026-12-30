@@ -95,6 +95,21 @@
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
 }
 
+.Palette-search {
+  display: flex;
+  position: relative;
+  align-items: center;
+
+  border-radius: 4px;
+  background: var(--base-color--shade3);
+  box-shadow: inset 0 0 0 1px var(--base-color--shade3);
+}
+
+.Palette-search:hover,
+.Palette-search:focus-within {
+  box-shadow: inset 0 0 0 1px var(--base-color--shade1);
+}
+
 .Palette-icon {
   position: absolute;
   margin-left: 3px;
@@ -106,12 +121,34 @@
   pointer-events: none;
 }
 
-.Palette .Palette-input > input {
-  width: 100%;
+.Palette .Palette-search > input[type="text"] {
+  flex: 1;
+  min-width: 0;
   padding: 0.3em 0.5em 0.3em 2em;
 
   font-size: 0.9em;
   border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+}
+
+.Palette .Palette-search.has-shortcut > input[type="text"] {
+  padding-right: calc(45% + 0.5em);
+}
+
+.Palette-shortcut {
+  position: absolute;
+  right: 0.5em;
+  max-width: 45%;
+
+  font-size: 0.9em;
+  
+  overflow: hidden;
+  text-overflow: ellipsis;
+  
+  opacity: 0.4;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .Palette-result {
@@ -242,10 +279,24 @@
   justify-content: center;
 }
 
-.Palette-agentFrame { height: min(50vh, 400px); min-height: 60px; }
-.Palette-agentFrame .Frame-frame { height: 100%; }
-.Palette-agentMessages { min-height: 60px; padding: 8px; }
-.Palette-agentError { padding: 8px; color: var(--base-color--alert); }
+.Palette-agentFrame {
+  height: min(50vh, 400px);
+  min-height: 60px;
+}
+
+.Palette-agentFrame .Frame-frame {
+  height: 100%;
+}
+
+.Palette-agentMessages {
+  min-height: 60px;
+  padding: 8px;
+}
+
+.Palette-agentError {
+  padding: 8px;
+  color: var(--base-color--alert);
+}
 
 .Palette-agentForm {
   border-top: 1px solid var(--base-color--shade1);
@@ -266,6 +317,6 @@
 
 @media (max-width: 600px) {
   .Palette-input {
-    max-width: min(92vw, 500px);
+    max-width: 50vw;
   }
 }

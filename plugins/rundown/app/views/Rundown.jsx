@@ -35,6 +35,7 @@ export function Rundown () {
       {
         type: 'item',
         label: 'Paste',
+        shortcut: 'paste',
         onClick: () => handlePaste()
       },
       { type: 'divider' },

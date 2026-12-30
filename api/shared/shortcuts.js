@@ -15,7 +15,6 @@
  * }} ShortcutOverrideSpec
  */
 
-const InvalidArgumentError = require('../error/InvalidArgumentError')
 const DIBase = require('../../shared/DIBase')
 
 class Shortcuts extends DIBase {
@@ -83,26 +82,7 @@ class Shortcuts extends DIBase {
    * @returns { Promise.<void> }
    */
   async registerShortcutOverride (id, spec) {
-    if (typeof spec !== 'object') {
-      throw new InvalidArgumentError('The provided \'spec\' must be a shortcut override specification')
-    }
-
-    if (typeof id !== 'string') {
-      throw new InvalidArgumentError('The provided \'id\' must be a string')
-    }
-
-    const currentOverride = await this.props.State.get(`_userDefaults.shortcuts.${id}`)
-    const set = { [id]: spec }
-
-    if (currentOverride) {
-      set[id] = { $replace: spec }
-    }
-
-    this.props.State.apply({
-      _userDefaults: {
-        shortcuts: set
-      }
-    })
+    return this.props.Commands.executeCommand('shortcuts.registerShortcutOverride', id, spec)
   }
 
   /**
@@ -111,13 +91,7 @@ class Shortcuts extends DIBase {
    * @param { String } id
    */
   async clearShortcutOverride (id) {
-    this.props.State.apply({
-      _userDefaults: {
-        shortcuts: {
-          [id]: { $delete: true }
-        }
-      }
-    })
+    return this.props.Commands.executeCommand('shortcuts.clearShortcutOverride', id)
   }
 
   /**

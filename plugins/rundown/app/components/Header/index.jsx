@@ -4,12 +4,16 @@ import bridge from 'bridge'
 import './style.css'
 
 import { Icon } from '../../../../../app/components/Icon'
+import { useShortcutTrigger } from '../../../../../app/hooks/useShortcutTrigger'
 
 import * as config from '../../config'
 import * as contextMenu from '../../utils/contextMenu'
 
+const loadBridge = () => bridge
+
 export function Header () {
   const [rundownInfo, setRundownInfo] = React.useState()
+  const searchShortcut = useShortcutTrigger('bridge.rundown.search', loadBridge)
 
   async function handleCreateOnClick (e) {
     e.preventDefault()
@@ -80,11 +84,11 @@ export function Header () {
   return (
     <header className='Header'>
       <div className='Header-section'>
-        <button className='Button Button--small Button--ghost Header-button Header-addBtn' onClick={e => handleCreateOnClick(e)}>
-          <Icon name='add' /> Add
+        <button className='Button--utility' onClick={e => handleCreateOnClick(e)}>
+          <Icon name='add' /><span className='Button-text'>Add</span>
         </button>
-        <button className='Button Button--small Button--ghost Header-button Header-searchBtn' title='Find' onClick={() => window.dispatchEvent(new CustomEvent('rundown.search.toggle'))}>
-          <Icon name='search' />
+        <button className='Button--utility' title='Find' onClick={() => window.dispatchEvent(new CustomEvent('rundown.search.toggle'))}>
+          <Icon name='search' /><span className='Button-shortcut'>{searchShortcut}</span>
         </button>
       </div>
       <div className='Header-section'>

@@ -13,7 +13,8 @@ const TYPES = {
 
 const ALLOWED_SPEC_PROPERTIES = [
   'type',
-  'label'
+  'label',
+  'shortcut'
 ]
 
 const MENU_WIDTH_IF_SEARCH_PX = 250
@@ -46,7 +47,7 @@ function renderItemSpec (spec, key, onClose = () => {}) {
   }
 
   return (
-    <Component key={key} {...sanitizeItemSpec(spec)} text={spec?.label} onClick={() => handleClick()}>
+    <Component key={key} {...sanitizeItemSpec(spec)} text={spec?.label} shortcutId={spec?.shortcut} onClick={() => handleClick()}>
       {
         (spec?.children || [])
           .map((child, i) => renderItemSpec(child, `${key}_${i}`, onClose))

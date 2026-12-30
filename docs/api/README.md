@@ -130,6 +130,7 @@ bridge.events.on('item.stop', item => {
 | `item.stop` | Emitted when an item is stopped | Everywhere |
 | `item.end` | Emitted when an item ends, this will not trigger when an item is stopped | Everywhere |
 | `item.change` | Emitted when an item data is applied to an item using the item.apply api, this can be used to react to item changes | Everywhere |
+| `shortcuts.change` | Emitted after a shortcut or its override is registered or removed | Everywhere |
 | `shortcut` | Emitted when a shortcut is triggered | Browser |
 | `selection` | Emitted when the selection of the current client changes | Browser |
 | `ui.contextMenu.open` | A context menu was opened | Browser |
@@ -629,6 +630,16 @@ bridge.shortcuts.registerShortcut({
   description: 'Trigger my command',
   trigger: ['Shift', 'CommandOrControl', 'A']
 })
+```
+
+### `bridge.shortcuts.getClientSpecificTriggerString(id): String`
+Get a registered shortcut's trigger as a display string for the current client, including any shortcut override. Returns an empty string when the shortcut or its trigger is unavailable. This method is available in browser clients only.
+
+```javascript
+import bridge from 'bridge'
+
+const label = bridge.shortcuts.getClientSpecificTriggerString('bridge.rundown.search')
+// For the default trigger: '⌘F' on macOS, 'Ctrl+F' on Windows
 ```
 
 ## System  
