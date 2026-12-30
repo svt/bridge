@@ -4,7 +4,7 @@ import React from 'react'
  * Get a shortcut's client-specific display
  * string and update it if overrides change
  *
- * @param { string } id                                 The registered shortcut's identifier
+ * @param { string | undefined } id                     The registered shortcut's identifier, if any
  * @param { () => (Object|Promise<Object>) } loadBridge A stable function that returns the Bridge API
  * @returns { string }                                  The formatted trigger, or an empty string while unavailable
  */
@@ -12,6 +12,10 @@ export function useShortcutTrigger (id, loadBridge) {
   const [trigger, setTrigger] = React.useState('')
 
   React.useEffect(() => {
+    if (!id) {
+      return
+    }
+
     let active = true
     let bridge
     let version = 0
@@ -43,5 +47,5 @@ export function useShortcutTrigger (id, loadBridge) {
     }
   }, [id, loadBridge])
 
-  return trigger
+  return id ? trigger : ''
 }

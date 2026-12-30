@@ -23,7 +23,8 @@ const OPEN_THRESHOLD_MS = 100
  *
  * @typedef {{
  *  type: 'item' | 'divider',
- *  label: string?
+ *  label: string?,
+ *  shortcut: string?,
  *  children: ContextMenuSpecItem[]?,
  *  onClick: Function.<void>?
  * }} ContextMenuSpecItem

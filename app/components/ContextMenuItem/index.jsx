@@ -4,6 +4,10 @@ import './style.css'
 import { ContextMenu } from '../ContextMenu'
 import { Icon } from '../Icon'
 
+import { useShortcutTrigger } from '../../hooks/useShortcutTrigger'
+
+import * as api from '../../api'
+
 /**
  * The x-axis offset used for
  * nested context menus
@@ -18,8 +22,9 @@ const CTX_MENU_OFFSET_X_PX = 140
  */
 const MOUSE_LEAVE_DELAY_MS = 150
 
-export const ContextMenuItem = ({ text, children = [], onClick = () => {} }) => {
+export const ContextMenuItem = ({ text, shortcutId, children = [], onClick = () => {} }) => {
   const elRef = React.useRef()
+  const shortcutTriggerString = useShortcutTrigger(shortcutId, api.load)
 
   /*
   Delayed hover is used for preventing unmounting of
@@ -86,7 +91,11 @@ export const ContextMenuItem = ({ text, children = [], onClick = () => {} }) => 
       tabIndex={0}
     >
       <div className='ContextMenuItem-text'>
-        {text}
+        <span className='ContextMenuItem-label'>{text}</span>
+        {
+          shortcutTriggerString && !childArr?.length &&
+          <span className='ContextMenuItem-shortcut'>{shortcutTriggerString}</span>
+        }
       </div>
       {
         childArr.length > 0 &&

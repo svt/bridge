@@ -8,15 +8,33 @@
 }
 
 .ContextMenuItem-text {
+  display: flex;
   padding: 0.4em 0.5em;
-  border-radius: 4px;
 
+  border-radius: 4px;
   font-size: 0.9em;
+
+  gap: 1em;
+  align-items: center;
+}
+
+.ContextMenuItem-label {
+  min-width: 0;
+
+  text-overflow: ellipsis;
+  flex: 1;
+
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.ContextMenuItem-shortcut {
+  max-width: 45%;
 
   text-overflow: ellipsis;
   white-space: nowrap;
-
   overflow: hidden;
+  opacity: 0.4;
 }
 
 .ContextMenuItem .Icon {
