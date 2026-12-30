@@ -40,7 +40,7 @@
 
   background: var(--base-color--shade2);
 
-  border-radius: 3px;
+  border-radius: 5px;
 
   white-space: nowrap;
   text-overflow: ellipsis;

@@ -266,6 +266,6 @@
 
 @media (max-width: 600px) {
   .Palette-input {
-    max-width: min(92vw, 500px);
+    max-width: 50vw;
   }
 }
