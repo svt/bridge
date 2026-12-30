@@ -4,11 +4,14 @@ import { createPortal } from 'react-dom'
 import './style.css'
 
 import integrations from './integrations'
-import { CommandModal } from '../CommandModal'
+
 import { Icon } from '../Icon'
 import { AgentChat } from './AgentChat'
+import { CommandModal } from '../CommandModal'
 import { ThinkingOutline } from './ThinkingOutline'
 import { SharedContext } from '../../sharedContext'
+
+import { useShortcutTrigger } from '../../hooks/useShortcutTrigger'
 
 import * as windowUtils from '../../utils/window'
 import * as api from '../../api'
@@ -32,6 +35,7 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
   const [activeSessionId, setActiveSessionId] = React.useState()
   const [initialMessage, setInitialMessage] = React.useState('')
   const [agentRegistered, setAgentRegistered] = React.useState(false)
+  const paletteShortcut = useShortcutTrigger('openPalette', api.load)
   const workspaceId = shared?._id
   const agentRunning = !!shared?._agent?.available
   const sessionsAvailable = agentRunning && agentRegistered
@@ -335,19 +339,29 @@ export const Palette = ({ title, open, onOpen = () => {}, onClose = () => {} }) 
           </div>
         )}
         {(!agentMode || !open) && <>
-        <div className='Palette-icon'>
-          <Icon name='search' />
+        <div className={`Palette-search ${paletteShortcut && !query ? 'has-shortcut' : ''}`}>
+          <div className='Palette-icon'>
+            <Icon name='search' />
+          </div>
+          <input
+            ref={inputRef}
+            type='text'
+            value={query}
+            className='is-selectable'
+            onKeyDown={e => handleInputKeyDown(e)}
+            onChange={e => handleInput(e.target.value)}
+            onFocus={() => onOpen()}
+            placeholder={title || ''}
+          />
+          {
+            paletteShortcut && !query &&
+            (
+              <span className='Palette-shortcut' aria-hidden='true'>
+                {paletteShortcut}
+              </span>
+            )
+          }
         </div>
-        <input
-          ref={inputRef}
-          type='text'
-          value={query}
-          className='is-selectable'
-          onKeyDown={e => handleInputKeyDown(e)}
-          onChange={e => handleInput(e.target.value)}
-          onFocus={() => onOpen()}
-          placeholder={title || ''}
-        />
         {
           /*
           Render all integrations one by one

@@ -26,6 +26,33 @@ class ClientShortcuts extends Shortcuts {
       this.props.Events.emitLocally('shortcut', action)
     }
   }
+
+  /**
+   * Format a shortcut's effective trigger
+   * for the current browser client
+   *
+   * @param { string } id The registered shortcut's identifier
+   * @returns { string } The formatted trigger, or an empty string if unavailable
+   */
+  getClientSpecificTriggerString (id) {
+    const shortcut = this.getShortcut(id)
+    if (!shortcut) {
+      return ''
+    }
+
+    const trigger = this.props.State.getLocalState()?._userDefaults?.shortcuts?.[id]?.trigger ?? shortcut.trigger
+    if (!Array.isArray(trigger)) {
+      return ''
+    }
+
+    const platform = window.navigator.userAgentData?.platform || window.navigator.platform
+    const isMac = /mac/i.test(platform || '')
+    const labels = isMac
+      ? { CommandOrControl: '⌘', Meta: '⌘', Alt: '⌥', Shift: '⇧' }
+      : { CommandOrControl: 'Ctrl' }
+
+    return trigger.map(key => labels[key] || key).join(isMac ? '' : '+')
+  }
 }
 
 DIController.main.register('Shortcuts', ClientShortcuts, [

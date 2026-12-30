@@ -78,12 +78,46 @@ button {
 }
 
 .Button--utility {
+  display: flex;
+  padding: 0.2em;
+
   border: none;
-  background: none;
+  background: var(--base-color--shade-7pct);
   border-radius: 8px;
 
   color: inherit;
+  font-size: 0.9em;
   font-family: var(--base-fontFamily--primary);
+  
+  align-items: center;
+  justify-content: center;
+}
+
+/*
+Wrap text in buttons in
+.Button-text for correct spacing
+*/
+.Button--utility > .Button-text {
+  display: inline-block;
+  margin: 0 0.2em;
+}
+
+.Button--utility > .Button-text:last-child {
+  margin-right: 0.4em;
+}
+
+.Button--utility > .Button-text:first-child {
+  margin-left: 0.4em;
+}
+
+.Button--utility > .Button-shortcut:last-child {
+  margin-right: 0.4em;
+  opacity: 0.4;
+}
+
+.Button--utility > .Button-shortcut:first-child {
+  margin-left: 0.4em;
+  opacity: 0.4;
 }
 
 .Button--utility:hover {
