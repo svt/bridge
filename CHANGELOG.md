@@ -24,6 +24,7 @@
 - Logs are now written to files on disk
 - Utility commands for logging
 - Allow timecode to be captured to triggers through the time widget
+- Shortcut hints to buttons and context menus
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
