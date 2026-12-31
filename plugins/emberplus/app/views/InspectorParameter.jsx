@@ -36,10 +36,10 @@ export const InspectorParameter = () => {
 
   return (
     <>
-      <div className='u-marginBottom--5px'>
+      <div className='u-marginBottom--5px u-width--100pct'>
         <DeviceSelect value={current?.device} onChange={device => handleChange({ device })} />
       </div>
-      <div className='u-marginBottom--5px'>
+      <div className='u-marginBottom--5px u-width--100pct'>
         <input
           key={current?.path}
           className='u-width--100pct'
@@ -49,7 +49,7 @@ export const InspectorParameter = () => {
           onBlur={e => handlePathBlur(e.target.value)}
         />
       </div>
-      <div className='u-marginBottom--5px'>
+      <div className='u-marginBottom--5px u-width--100pct'>
         <button className='Button u-width--100pct' onClick={() => handleBrowse()}>
           Browse
         </button>

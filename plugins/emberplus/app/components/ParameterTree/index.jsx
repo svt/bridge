@@ -1,5 +1,6 @@
 import React from 'react'
 
+import { Icon } from '../../../../../app/components/Icon'
 import { useChildren } from '../../hooks/useChildren'
 
 import './style.css'
@@ -36,6 +37,11 @@ function TreeNode ({ node, ...props }) {
     onContextMenu(e, node)
   }
 
+  function handleMenuClick (e) {
+    e.stopPropagation()
+    handleContextMenu(e)
+  }
+
   function handleDragStart (e) {
     const data = getDragData?.(node)
     if (data) {
@@ -68,6 +74,12 @@ function TreeNode ({ node, ...props }) {
         {
           isParameter && !node.isWritable &&
           <span className='ParameterTree-badge'>Read only</span>
+        }
+        {
+          isParameter && onContextMenu &&
+          <button className='Button--utility ParameterTree-menu' aria-label='Show actions' onClick={e => handleMenuClick(e)}>
+            <Icon name='dots' />
+          </button>
         }
       </div>
       {

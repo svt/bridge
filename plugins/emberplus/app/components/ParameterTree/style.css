@@ -44,6 +44,21 @@
   font-size: 0.8em;
 }
 
+/* Hidden with opacity to keep its space and keyboard focus */
+.ParameterTree-menu {
+  flex-shrink: 0;
+  opacity: 0;
+}
+
+.ParameterTree-row:hover .ParameterTree-menu,
+.ParameterTree-menu:focus-visible {
+  opacity: 1;
+}
+
+.ParameterTree-menu:not(:hover) {
+  background: transparent;
+}
+
 .ParameterTree-message {
   padding: 0.25em 1.5em;
   opacity: 0.5;

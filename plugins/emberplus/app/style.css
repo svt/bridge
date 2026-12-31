@@ -36,3 +36,7 @@ html, body, .View--flex {
 .u-marginBottom--5px {
   margin-bottom: 5px;
 }
+
+.u-width--100pct {
+  width: 100%;
+}
