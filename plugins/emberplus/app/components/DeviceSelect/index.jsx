@@ -6,7 +6,7 @@ export function DeviceSelect ({ value, onChange = () => {} }) {
   const devices = useDevices()
 
   return (
-    <select className='u-width--100pct' value={value || ''} onChange={e => onChange(e.target.value)}>
+    <select className='u-width--100pct Select--small' value={value || ''} onChange={e => onChange(e.target.value)}>
       <option value='' disabled>Select a device</option>
       {
         devices.map(device => (

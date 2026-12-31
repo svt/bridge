@@ -44,15 +44,6 @@
   font-size: 0.8em;
 }
 
-.ParameterTree-actions {
-  display: none;
-  gap: 0.25em;
-}
-
-.ParameterTree-row:hover .ParameterTree-actions {
-  display: flex;
-}
-
 .ParameterTree-message {
   padding: 0.25em 1.5em;
   opacity: 0.5;

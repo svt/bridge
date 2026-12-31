@@ -2,7 +2,9 @@ import React from 'react'
 import bridge from 'bridge'
 
 import { ParameterTree } from '../components/ParameterTree'
-import { DeviceSelect } from '../components/DeviceSelect'
+import { ModalHeader } from '../components/ModalHeader'
+import { ModalFooter } from '../components/ModalFooter'
+import { Header } from '../components/Header'
 import { SharedContext } from '../sharedContext'
 
 export const PickerModal = () => {
@@ -13,7 +15,8 @@ export const PickerModal = () => {
   const modalId = new URLSearchParams(window.location.search).get('modalId')
 
   React.useEffect(() => {
-    bridge.client.selection.getSelection().then(setSelection)
+    bridge.client.selection.getSelection()
+      .then(setSelection)
   }, [])
 
   const items = selection.map(id => state?.items?.[id])
@@ -42,16 +45,14 @@ export const PickerModal = () => {
 
   return (
     <div className='View--flex'>
-      <header className='View-bar'>Select a {requiresWritable ? 'writable ' : ''}parameter</header>
-      <DeviceSelect value={deviceId} onChange={setSelectedId} />
+      <ModalHeader title={`Select a ${requiresWritable ? 'writable ' : ''}parameter`} />
+      <Header deviceId={deviceId} onDeviceChange={setSelectedId} />
       {
         deviceId
           ? <ParameterTree deviceId={deviceId} selectedPath={current?.path} onSelect={handleSelect} />
           : <div className='ParameterTree' />
       }
-      <footer className='View-bar'>
-        <button className='Button--ghost' onClick={() => handleClose()}>Cancel</button>
-      </footer>
+      <ModalFooter onModalClose={() => handleClose()} />
     </div>
   )
 }

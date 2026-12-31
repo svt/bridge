@@ -1,0 +1,12 @@
+.Header {
+  display: flex;
+  flex-shrink: 0;
+
+  padding: 5px;
+
+  border-bottom: 1px solid var(--base-color--shade1);
+}
+
+.ModalHeader + .Header {
+  padding-top: 0;
+}

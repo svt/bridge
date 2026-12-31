@@ -27,10 +27,6 @@ html, body, .View--flex {
   justify-content: center;
 }
 
-.View-bar {
-  padding: 0.5em;
-}
-
 .Status-row {
   display: flex;
   justify-content: space-between;

@@ -5,7 +5,7 @@ import { useChildren } from '../../hooks/useChildren'
 import './style.css'
 
 function TreeNode ({ node, ...props }) {
-  const { selectedPath, onSelect, getDragData, renderActions } = props
+  const { selectedPath, onSelect, getDragData, onContextMenu } = props
 
   const isNode = node.kind === 'NODE'
   const isParameter = node.kind === 'PARAMETER'
@@ -28,6 +28,14 @@ function TreeNode ({ node, ...props }) {
     }
   }
 
+  function handleContextMenu (e) {
+    if (!isParameter || !onContextMenu) {
+      return
+    }
+    e.preventDefault()
+    onContextMenu(e, node)
+  }
+
   function handleDragStart (e) {
     const data = getDragData?.(node)
     if (data) {
@@ -41,21 +49,31 @@ function TreeNode ({ node, ...props }) {
         ref={rowRef}
         className={`ParameterTree-row${isSelected ? ' is-selected' : ''}`}
         onClick={() => handleClick()}
+        onContextMenu={e => handleContextMenu(e)}
         onDragStart={e => handleDragStart(e)}
         draggable={isParameter && !!getDragData}
       >
-        <span className='ParameterTree-toggle'>{isNode && (isExpanded ? '▾' : '▸')}</span>
-        <span className='ParameterTree-name' title={node.path}>{node.label}</span>
-        {isParameter && <span>{String(node.value ?? '')}</span>}
-        {isParameter && !node.isWritable && <span className='ParameterTree-badge'>Read only</span>}
+        <span className='ParameterTree-toggle'>
+          {
+            isNode && (isExpanded ? '▾' : '▸')
+          }
+        </span>
+        <span className='ParameterTree-name' title={node.path}>
+          {node.label}
+        </span>
         {
-          isParameter && renderActions &&
-          <span className='ParameterTree-actions' onClick={e => e.stopPropagation()}>
-            {renderActions(node)}
-          </span>
+          isParameter &&
+          <span>{String(node.value ?? '')}</span>
+        }
+        {
+          isParameter && !node.isWritable &&
+          <span className='ParameterTree-badge'>Read only</span>
         }
       </div>
-      {isExpanded && <TreeChildren path={node.path} {...props} />}
+      {
+        isExpanded &&
+        <TreeChildren path={node.path} {...props} />
+      }
     </li>
   )
 }
@@ -82,7 +100,7 @@ function TreeChildren ({ path, ...props }) {
  *  selectedPath: String?,
  *  onSelect: ((node: any) => void)?,
  *  getDragData: ((node: any) => any)?,
- *  renderActions: ((node: any) => React.ReactElement)?
+ *  onContextMenu: ((e: MouseEvent, node: any) => void)?
  * }} props
  */
 export function ParameterTree (props) {

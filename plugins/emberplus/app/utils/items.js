@@ -1,5 +1,7 @@
 import bridge from 'bridge'
 
+import { insertBelowSelection } from '../../../shared/utils/rundown'
+
 /**
  * @param { String } deviceId
  * @param { any } node A parameter from the tree
@@ -20,20 +22,17 @@ export function makeSetValueItem (deviceId, node) {
 }
 
 /**
- * Make a trigger targeting the
- * selected item, if there is one
  * @param { String } deviceId
  * @param { any } node A parameter from the tree
- * @returns { Promise.<{ type: String, data: any }> }
+ * @param { String? } targetId An item for the trigger to play
+ * @returns {{ type: String, data: any }}
  */
-export async function makeTriggerItem (deviceId, node) {
-  const selection = await bridge.client.selection.getSelection()
-
+export function makeTriggerItem (deviceId, node, targetId) {
   return {
     type: 'bridge.emberplus.trigger',
     data: {
       name: `When ${node.label} changes`,
-      targetId: selection?.[0],
+      targetId,
       emberplus: {
         device: deviceId,
         path: node.path,
@@ -45,11 +44,11 @@ export async function makeTriggerItem (deviceId, node) {
 }
 
 /**
- * Create an item and append
- * it to the main rundown
+ * Create an item and insert it
+ * below the current selection
  * @param {{ type: String, data: any }} init
  */
-export async function appendItem ({ type, data }) {
+export async function insertItem ({ type, data }) {
   const itemId = await bridge.items.createItem(type, data)
-  bridge.commands.executeCommand('rundown.appendItem', 'RUNDOWN_ROOT', itemId)
+  await insertBelowSelection(itemId)
 }
