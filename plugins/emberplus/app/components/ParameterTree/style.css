@@ -1,0 +1,59 @@
+.ParameterTree {
+  flex: 1;
+  overflow: auto;
+  user-select: none;
+}
+
+.ParameterTree-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ParameterTree-list .ParameterTree-list {
+  padding-left: 1em;
+}
+
+.ParameterTree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+
+  min-height: 28px;
+  padding: 0 0.5em;
+
+  cursor: pointer;
+}
+
+.ParameterTree-row:hover,
+.ParameterTree-row.is-selected {
+  background: var(--base-color--shade1);
+}
+
+.ParameterTree-toggle {
+  width: 1em;
+  flex-shrink: 0;
+}
+
+.ParameterTree-name {
+  flex: 1;
+}
+
+.ParameterTree-badge {
+  opacity: 0.5;
+  font-size: 0.8em;
+}
+
+.ParameterTree-actions {
+  display: none;
+  gap: 0.25em;
+}
+
+.ParameterTree-row:hover .ParameterTree-actions {
+  display: flex;
+}
+
+.ParameterTree-message {
+  padding: 0.25em 1.5em;
+  opacity: 0.5;
+}
