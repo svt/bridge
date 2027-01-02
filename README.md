@@ -30,6 +30,7 @@ The roadmap is available on Notion
 - [Goals](#goals)
 - [Roadmap](#roadmap)
 - [Features](#features)
+- [Bundled control protocols](#bundled-control-protocols)
 - [Community plugins](#community-plugins)
 - [Compatibility](#compatibility-notes)
 - [Download and install](#download-and-install)
@@ -56,7 +57,16 @@ The roadmap is available on Notion
 - Built in AI-agent
 - Timelines
 - Import rundowns from the CasparCG Client
-- Ember+ integration
+- Ember+ integration with parameter browsing
+
+## Bundled control protocols  
+The app comes with bundled support for the following protocols, more can be added through plugins
+
+- AMCP  
+- OSC  
+- HTTP  
+- LTC
+- Ember+
 
 ## Community plugins  
 - [CRON - triggers based on the time of day](https://github.com/axelboberg/bridge-plugin-cron)
