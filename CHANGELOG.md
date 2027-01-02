@@ -25,6 +25,7 @@
 - Utility commands for logging
 - Allow timecode to be captured to triggers through the time widget
 - Shortcut hints to buttons and context menus
+- Initial support for Ember+
 ### Changed
 - Updated dependencies
 - Updated to Electron 45
