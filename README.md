@@ -65,7 +65,7 @@ The app comes with bundled support for the following protocols, more can be adde
 - AMCP  
 - OSC  
 - HTTP  
-- LTC
+- LTC (currently mac only)
 - Ember+
 
 ## Community plugins  
