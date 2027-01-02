@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 import add from './add.svg'
+import dots from './dots.svg'
 import edit from './edit.svg'
 import play from './play.svg'
 import save from './save.svg'
@@ -43,6 +44,7 @@ import colorWarning from './color-warning.svg'
 
 export default {
   add,
+  dots,
   edit,
   play,
   save,
