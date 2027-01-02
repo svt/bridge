@@ -56,6 +56,7 @@ The roadmap is available on Notion
 - Built in AI-agent
 - Timelines
 - Import rundowns from the CasparCG Client
+- Ember+ integration
 
 ## Community plugins  
 - [CRON - triggers based on the time of day](https://github.com/axelboberg/bridge-plugin-cron)

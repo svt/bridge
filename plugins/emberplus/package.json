@@ -1,0 +1,21 @@
+{
+  "name": "bridge-plugin-emberplus",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "engines": {
+    "bridge": "^0.0.1"
+  },
+  "keywords": [
+    "bridge",
+    "plugin"
+  ],
+  "author": "Axel Boberg (git@axelboberg.se)",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "emberplus-connection": "0.3.4-0"
+  }
+}
