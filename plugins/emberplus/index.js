@@ -15,7 +15,7 @@ const devices = require('./lib/devices')
 const types = require('./lib/types')
 
 const Logger = require('../../lib/Logger')
-const logger = new Logger({ name: 'EmberplusPlugin' })
+const logger = new Logger({ name: 'EmberPlusPlugin' })
 
 /*
 Also picks up new triggers and reconnected
@@ -82,11 +82,11 @@ function handleDeviceChange (...args) {
 }
 
 async function handlePlay (item) {
-  if (item?.type !== 'bridge.emberplus.setValue') {
+  if (item?.type !== 'bridge.emberPlus.setValue') {
     return
   }
 
-  const { device, path, value } = item.data?.emberplus || {}
+  const { device, path, value } = item.data?.emberPlus || {}
   try {
     await devices.get(device).write(path, value)
   } catch (err) {
@@ -108,7 +108,7 @@ exports.activate = async () => {
   types.init(htmlPath)
   registerSettings()
 
-  bridge.commands.registerCommand('emberplus.getChildren', (deviceId, path) => devices.get(deviceId).getChildren(path))
+  bridge.commands.registerCommand('emberPlus.getChildren', (deviceId, path) => devices.get(deviceId).getChildren(path))
   bridge.events.on('item.play', handlePlay)
 
   /*
@@ -139,7 +139,7 @@ exports.activate = async () => {
   }, TRIGGER_SYNC_INTERVAL_MS)
 
   bridge.widgets.registerWidget({
-    id: 'bridge.plugins.emberplus.browser',
+    id: 'bridge.plugins.emberPlus.browser',
     name: 'Ember+ browser',
     uri: `${htmlPath}?path=browser`,
     description: 'Browse the parameter trees of Ember+ devices',
@@ -147,7 +147,7 @@ exports.activate = async () => {
   })
 
   bridge.widgets.registerWidget({
-    id: 'bridge.plugins.emberplus.status',
+    id: 'bridge.plugins.emberPlus.status',
     name: 'Ember+ status',
     uri: `${htmlPath}?path=status`,
     description: 'A widget displaying the statuses of Ember+ devices',

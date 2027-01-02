@@ -8,7 +8,7 @@ const { EmberClient } = require('emberplus-connection')
 const values = require('./values')
 
 const Logger = require('../../../lib/Logger')
-const logger = new Logger({ name: 'EmberplusPlugin' })
+const logger = new Logger({ name: 'EmberPlusPlugin' })
 
 /*
 Ember+ identifiers can't contain

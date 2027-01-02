@@ -12,11 +12,11 @@ export const InspectorParameter = () => {
     bridge.client.selection.getSelection().then(setSelection)
   }, [state])
 
-  const current = state?.items?.[selection[0]]?.data?.emberplus
+  const current = state?.items?.[selection[0]]?.data?.emberPlus
 
   function handleChange (set) {
     for (const id of selection) {
-      bridge.items.applyItem(id, { data: { emberplus: set } }, true)
+      bridge.items.applyItem(id, { data: { emberPlus: set } }, true)
     }
   }
 

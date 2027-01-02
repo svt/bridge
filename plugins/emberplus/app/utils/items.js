@@ -9,10 +9,10 @@ import { insertBelowSelection } from '../../../shared/utils/rundown'
  */
 export function makeSetValueItem (deviceId, node) {
   return {
-    type: 'bridge.emberplus.setValue',
+    type: 'bridge.emberPlus.setValue',
     data: {
       name: `Set ${node.label}`,
-      emberplus: {
+      emberPlus: {
         device: deviceId,
         path: node.path,
         value: String(node.value ?? '')
@@ -29,11 +29,11 @@ export function makeSetValueItem (deviceId, node) {
  */
 export function makeTriggerItem (deviceId, node, targetId) {
   return {
-    type: 'bridge.emberplus.trigger',
+    type: 'bridge.emberPlus.trigger',
     data: {
       name: `When ${node.label} changes`,
       targetId,
-      emberplus: {
+      emberPlus: {
         device: deviceId,
         path: node.path,
         condition: 'change',

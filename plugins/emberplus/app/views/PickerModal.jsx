@@ -20,9 +20,9 @@ export const PickerModal = () => {
   }, [])
 
   const items = selection.map(id => state?.items?.[id])
-  const current = items[0]?.data?.emberplus
+  const current = items[0]?.data?.emberPlus
   const deviceId = selectedId || current?.device
-  const requiresWritable = items.some(item => item?.type === 'bridge.emberplus.setValue')
+  const requiresWritable = items.some(item => item?.type === 'bridge.emberPlus.setValue')
 
   function handleClose () {
     bridge.ui.modal.close(modalId)
@@ -34,7 +34,7 @@ export const PickerModal = () => {
     }
 
     for (const id of selection) {
-      await bridge.items.applyItem(id, { data: { emberplus: { device: deviceId, path: node.path } } }, true)
+      await bridge.items.applyItem(id, { data: { emberPlus: { device: deviceId, path: node.path } } }, true)
     }
     handleClose()
   }

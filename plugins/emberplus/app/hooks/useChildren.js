@@ -23,7 +23,7 @@ export function useChildren (deviceId, path) {
     async function poll () {
       let next
       try {
-        next = { nodes: await bridge.commands.executeCommand('emberplus.getChildren', deviceId, path) }
+        next = { nodes: await bridge.commands.executeCommand('emberPlus.getChildren', deviceId, path) }
       } catch (err) {
         next = { error: err.message }
       }

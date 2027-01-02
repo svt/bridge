@@ -11,9 +11,9 @@ const devices = require('./devices')
 const { BOOLEANS } = require('./values')
 
 const Logger = require('../../../lib/Logger')
-const logger = new Logger({ name: 'EmberplusPlugin' })
+const logger = new Logger({ name: 'EmberPlusPlugin' })
 
-const TRIGGER_TYPE = 'bridge.emberplus.trigger'
+const TRIGGER_TYPE = 'bridge.emberPlus.trigger'
 
 /*
 Limit how often a trigger can fire, as it
@@ -96,7 +96,7 @@ async function findTriggers () {
  */
 async function watch () {
   for (const trigger of await findTriggers()) {
-    const { device, path } = trigger.data?.emberplus || {}
+    const { device, path } = trigger.data?.emberPlus || {}
     if (!device || !path) {
       continue
     }
@@ -119,7 +119,7 @@ async function watch () {
  */
 async function handleChange (deviceId, path, value, previous) {
   for (const trigger of await findTriggers()) {
-    const { device, path: triggerPath, condition, compare } = trigger.data?.emberplus || {}
+    const { device, path: triggerPath, condition, compare } = trigger.data?.emberPlus || {}
     if (device !== deviceId || triggerPath !== path || !shouldFire(condition, value, previous, compare)) {
       continue
     }

@@ -16,7 +16,7 @@ function init (htmlPath) {
   }
 
   bridge.types.registerType({
-    id: 'bridge.emberplus.setValue',
+    id: 'bridge.emberPlus.setValue',
     name: 'Set value',
     category: 'Ember+',
     inherits: 'bridge.types.delayable',
@@ -24,8 +24,8 @@ function init (htmlPath) {
       name: {
         default: 'Set Ember+ value'
       },
-      'emberplus.path': parameterProperty,
-      'emberplus.value': {
+      'emberPlus.path': parameterProperty,
+      'emberPlus.value': {
         name: 'Value',
         type: 'string',
         'ui.group': 'Ember+',
@@ -35,7 +35,7 @@ function init (htmlPath) {
   })
 
   bridge.types.registerType({
-    id: 'bridge.emberplus.trigger',
+    id: 'bridge.emberPlus.trigger',
     name: 'Parameter trigger',
     category: 'Triggers',
     inherits: 'bridge.types.trigger',
@@ -43,8 +43,8 @@ function init (htmlPath) {
       name: {
         default: 'Parameter trigger'
       },
-      'emberplus.path': parameterProperty,
-      'emberplus.condition': {
+      'emberPlus.path': parameterProperty,
+      'emberPlus.condition': {
         name: 'Condition',
         type: 'enum',
         enum: [
@@ -57,7 +57,7 @@ function init (htmlPath) {
         default: 'change',
         'ui.group': 'Ember+'
       },
-      'emberplus.compare': {
+      'emberPlus.compare': {
         name: 'Compare with',
         type: 'string',
         'ui.group': 'Ember+'
